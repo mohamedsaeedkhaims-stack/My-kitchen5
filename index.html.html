@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍳 موسوعة الشيف - كل الوصفات والمنتجات</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.woff2');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #FF6B35; --primary-dark: #E55A2B; --secondary: #FFB347;
+            --accent: #FF4757; --neon-pink: #FF2E93; --neon-blue: #00D4FF;
+            --neon-purple: #B537F2; --neon-green: #00FF88; --dark: #0a0a1a;
+            --darker: #050510; --card-bg: rgba(20, 20, 50, 0.8);
+            --text: #ffffff; --text-muted: #a0aec0; --success: #48bb78; --gold: #FFD700;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            color: var(--text); min-height: 100vh; overflow-x: hidden;
+        }
+        .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; pointer-events: none; }
+        .bg-animation span { position: absolute; font-size: 2rem; animation: float 15s infinite; opacity: 0.1; }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.1; } 90% { opacity: 0.1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+        .header {
+            text-align: center; padding: 40px 20px;
+            background: linear-gradient(135deg, rgba(255,107,53,0.15), rgba(181,55,242,0.1), rgba(0,212,255,0.1));
+            border-radius: 24px; margin-bottom: 30px;
+            border: 1px solid rgba(255,107,53,0.3); backdrop-filter: blur(10px);
+            position: relative; overflow: hidden;
+        }
+        .header::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(181,55,242,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .header h1 {
+            font-size: 2.5rem; font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--neon-purple), var(--neon-blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 10px; position: relative;
+        }
+        .header .year-badge {
+            display: inline-block; padding: 6px 20px;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            border-radius: 20px; font-size: 0.9rem; font-weight: 700; margin-bottom: 15px;
+            position: relative; animation: glow 2s ease-in-out infinite;
+        }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(181,55,242,0.5); } 50% { box-shadow: 0 0 40px rgba(181,55,242,0.8); } }
+        .header p { font-size: 1.1rem; color: var(--text-muted); position: relative; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card {
+            background: var(--card-bg); border-radius: 16px; padding: 20px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s ease; backdrop-filter: blur(10px);
+        }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--neon-purple); }
+        .stat-card .icon { font-size: 2rem; margin-bottom: 8px; }
+        .stat-card .value {
+            font-size: 1.6rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--neon-purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .stat-card .label { color: var(--text-muted); font-size: 0.85rem; margin-top: 3px; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 10px 20px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.1);
+            background: transparent; color: var(--text-muted); font-family: 'Cairo', sans-serif;
+            font-weight: 600; cursor: pointer; transition: all 0.3s; font-size: 0.95rem;
+        }
+        .tab-btn.active { background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink)); color: white; border-color: var(--neon-purple); }
+        .tab-btn:hover:not(.active) { border-color: var(--neon-purple); color: var(--neon-purple); }
+
+        .schedule-section { display: none; }
+        .schedule-section.active { display: block; }
+
+        .section-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+
+        /* Filters */
+        .filter-bar {
+            background: var(--card-bg); border-radius: 16px; padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; backdrop-filter: blur(10px);
+        }
+        .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+        .filter-row:last-child { margin-bottom: 0; }
+        .filter-label { font-weight: 700; color: var(--gold); margin-left: 8px; font-size: 0.9rem; min-width: 80px; }
+        .filter-btn {
+            padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05); color: var(--text-muted); font-family: 'Cairo', sans-serif;
+            cursor: pointer; transition: all 0.3s; font-size: 0.82rem; font-weight: 600;
+        }
+        .filter-btn.active { background: rgba(0,212,255,0.2); color: var(--neon-blue); border-color: var(--neon-blue); }
+        .filter-btn:hover:not(.active) { border-color: var(--neon-blue); color: var(--neon-blue); }
+
+        .search-box {
+            flex: 1; min-width: 200px; padding: 10px 16px; border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+            color: white; font-family: 'Cairo', sans-serif; font-size: 0.95rem; outline: none;
+        }
+        .search-box:focus { border-color: var(--neon-purple); }
+
+        .recipe-counter {
+            display: inline-block; padding: 6px 14px; background: rgba(255,255,255,0.1);
+            border-radius: 20px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;
+        }
+
+        /* Recipe Grid */
+        .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .recipe-card {
+            background: var(--card-bg); border-radius: 16px; padding: 22px;
+            border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s ease;
+            position: relative; overflow: hidden; backdrop-filter: blur(10px);
+        }
+        .recipe-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--neon-purple), var(--neon-blue));
+        }
+        .recipe-card:hover { transform: translateY(-3px); border-color: rgba(181,55,242,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+        .recipe-card .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .recipe-card .card-emoji { font-size: 2.5rem; }
+        .recipe-card .card-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .recipe-card .card-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; }
+        .badge-viral { background: rgba(255,71,87,0.2); color: var(--accent); }
+        .badge-trend { background: rgba(181,55,242,0.2); color: var(--neon-purple); }
+        .badge-new { background: linear-gradient(135deg, var(--neon-blue), var(--neon-green)); color: var(--dark); }
+        .badge-healthy { background: rgba(72,187,120,0.2); color: var(--success); }
+        .badge-budget { background: rgba(255,179,71,0.2); color: var(--secondary); }
+
+        .recipe-card .year-tag {
+            position: absolute; top: 12px; left: 12px; padding: 3px 10px;
+            border-radius: 8px; background: rgba(255,255,255,0.1); font-size: 0.7rem;
+            color: var(--text-muted); font-weight: 600;
+        }
+
+        .recipe-card h3 { font-size: 1.1rem; margin-bottom: 8px; color: white; }
+        .recipe-card .recipe-desc { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 12px; }
+
+        .recipe-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .meta-item {
+            display: flex; align-items: center; gap: 4px; padding: 4px 10px;
+            background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 0.78rem; color: var(--text-muted);
+        }
+        .meta-item .meta-icon { font-size: 0.9rem; }
+
+        .recipe-card .hashtags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+        .recipe-card .hashtag {
+            padding: 3px 9px; background: rgba(181,55,242,0.15); border-radius: 8px;
+            font-size: 0.72rem; color: var(--neon-purple);
+        }
+
+        .recipe-card .card-actions { display: flex; gap: 8px; }
+        .btn-recipe {
+            flex: 1; padding: 9px; border-radius: 10px; border: none;
+            font-family: 'Cairo', sans-serif; font-weight: 600; cursor: pointer;
+            transition: all 0.3s; font-size: 0.85rem;
+        }
+        .btn-view { background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); color: white; }
+        .btn-use { background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink)); color: white; }
+        .btn-recipe:hover { transform: scale(1.03); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 1000; display: none;
+            align-items: center; justify-content: center; padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: linear-gradient(135deg, #1a1a3e, #0f0f2a);
+            border-radius: 20px; max-width: 800px; width: 100%; max-height: 90vh;
+            overflow-y: auto; border: 1px solid rgba(181,55,242,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .modal-header {
+            padding: 25px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(135deg, rgba(255,107,53,0.1), rgba(181,55,242,0.1));
+            position: sticky; top: 0; z-index: 10;
+        }
+        .modal-header h2 { font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .modal-close {
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: rgba(255,255,255,0.1); color: white; font-size: 1.3rem;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .modal-close:hover { background: var(--accent); }
+        .modal-body { padding: 25px; }
+
+        .recipe-hero {
+            text-align: center; padding: 20px;
+            background: linear-gradient(135deg, rgba(255,107,53,0.1), rgba(181,55,242,0.1));
+            border-radius: 16px; margin-bottom: 20px;
+        }
+        .recipe-hero .hero-emoji { font-size: 5rem; margin-bottom: 10px; }
+        .recipe-hero h3 { font-size: 1.6rem; margin-bottom: 10px; }
+        .recipe-hero p { color: var(--text-muted); font-size: 1rem; }
+
+        .recipe-info-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px; margin-bottom: 25px;
+        }
+        .info-box {
+            background: rgba(255,255,255,0.05); border-radius: 12px; padding: 15px;
+            text-align: center; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .info-box .info-icon { font-size: 1.5rem; margin-bottom: 5px; }
+        .info-box .info-value { font-weight: 700; color: var(--neon-blue); font-size: 1.1rem; }
+        .info-box .info-label { color: var(--text-muted); font-size: 0.8rem; margin-top: 3px; }
+
+        .section-block {
+            background: rgba(255,255,255,0.03); border-radius: 14px; padding: 20px;
+            margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .section-block h4 {
+            color: var(--neon-purple); margin-bottom: 15px; font-size: 1.15rem;
+            display: flex; align-items: center; gap: 8px;
+            padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .ingredients-list { list-style: none; }
+        .ingredients-list li {
+            padding: 10px 15px; margin-bottom: 6px;
+            background: rgba(255,255,255,0.03); border-radius: 10px;
+            display: flex; align-items: center; gap: 10px;
+            border-right: 3px solid var(--primary);
+        }
+        .ingredients-list li::before { content: '🥄'; font-size: 1.1rem; }
+        .ingredients-list li .qty { color: var(--gold); font-weight: 700; min-width: 80px; }
+        .ingredients-list li .name { color: var(--text); flex: 1; }
+
+        .steps-list { list-style: none; counter-reset: step; }
+        .step-item {
+            display: flex; gap: 15px; margin-bottom: 12px; padding: 14px;
+            background: rgba(255,255,255,0.03); border-radius: 12px;
+            border-right: 3px solid var(--neon-purple);
+        }
+        .step-number {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; flex-shrink: 0; font-size: 0.95rem;
+        }
+        .step-content { flex: 1; }
+        .step-content strong { color: white; display: block; margin-bottom: 4px; }
+        .step-content span { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+
+        .tips-list { list-style: none; }
+        .tips-list li {
+            padding: 8px 15px; margin-bottom: 6px;
+            background: rgba(0,255,136,0.05); border-radius: 10px;
+            border-right: 3px solid var(--neon-green);
+            color: var(--text); font-size: 0.92rem; line-height: 1.6;
+        }
+        .tips-list li::before { content: '💡 '; }
+
+        .hashtags-modal { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .hashtag-modal {
+            padding: 6px 14px; background: rgba(181,55,242,0.2);
+            border: 1px solid rgba(181,55,242,0.4); border-radius: 20px;
+            font-size: 0.85rem; color: var(--neon-purple); font-weight: 600;
+        }
+        .copy-btn {
+            margin-top: 12px; padding: 10px 20px; border-radius: 10px;
+            border: 1px solid var(--neon-purple); background: transparent;
+            color: var(--neon-purple); font-family: 'Cairo', sans-serif;
+            font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .copy-btn:hover { background: var(--neon-purple); color: white; }
+
+        .notification {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            color: white; padding: 12px 24px; border-radius: 12px; font-weight: 600;
+            z-index: 2000; transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 30px rgba(181,55,242,0.4);
+        }
+        .notification.show { transform: translateX(-50%) translateY(0); }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .empty-state .empty-icon { font-size: 4rem; margin-bottom: 15px; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 4px; }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.7rem; }
+            .recipe-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .modal-body { padding: 15px; }
+            .recipe-info-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation" id="bgAnimation"></div>
+    <div class="notification" id="notification"></div>
+
+    <div class="modal-overlay" id="recipeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">🍳 تفاصيل الوصفة</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="year-badge">✨ موسوعة الشيف الكاملة ✨</div>
+            <h1>🍳 كل المنتجات والوصفات بالتفصيل</h1>
+            <p>موسوعة شاملة بكل وصفة + مكوناتها + خطواتها + هاشتاجاتها 🚀</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">📖</div>
+                <div class="value" id="totalRecipes">0</div>
+                <div class="label">إجمالي الوصفات</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🔥</div>
+                <div class="value" id="viralCount">0</div>
+                <div class="label">وصفات فيرال</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">✨</div>
+                <div class="value" id="newCount">0</div>
+                <div class="label">وصفات 2029</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">💰</div>
+                <div class="value" id="budgetCount">0</div>
+                <div class="label">وصفات اقتصادية</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🥗</div>
+                <div class="value" id="healthyCount">0</div>
+                <div class="label">وصفات صحية</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('recipes', this)">📖 كل الوصفات</button>
+            <button class="tab-btn" onclick="switchTab('favorites', this)">⭐ المفضلة</button>
+        </div>
+
+        <div id="recipesSection" class="schedule-section active">
+            <div class="filter-bar">
+                <div class="filter-row">
+                    <span class="filter-label">🔍 بحث:</span>
+                    <input type="text" class="search-box" id="searchBox" placeholder="ابحث عن وصفة أو مكون..." oninput="renderRecipes()">
+                </div>
+                <div class="filter-row">
+                    <span class="filter-label">📅 السنة:</span>
+                    <button class="filter-btn active" onclick="setFilter('year','all',this)">الكل</button>
+                    <button class="filter-btn" onclick="setFilter('year',2026,this)">2026</button>
+                    <button class="filter-btn" onclick="setFilter('year',2027,this)">2027 🔥</button>
+                    <button class="filter-btn" onclick="setFilter('year',2028,this)">2028 🔥</button>
+                    <button class="filter-btn" onclick="setFilter('year',2029,this)">2029 ✨</button>
+                </div>
+                <div class="filter-row">
+                    <span class="filter-label">🎯 النوع:</span>
+                    <button class="filter-btn active" onclick="setFilter('type','all',this)">الكل</button>
+                    <button class="filter-btn" onclick="setFilter('type','viral',this)">🔥 فيرال</button>
+                    <button class="filter-btn" onclick="setFilter('type','healthy',this)">🥗 صحي</button>
+                    <button class="filter-btn" onclick="setFilter('type','budget',this)">💰 اقتصادي</button>
+                    <button class="filter-btn" onclick="setFilter('type','ai',this)">🤖 AI</button>
+                    <button class="filter-btn" onclick="setFilter('type','asmr',this)">🎧 ASMR</button>
+                    <button class="filter-btn" onclick="setFilter('type','world',this)">🌍 عالمي</button>
+                    <button class="filter-btn" onclick="setFilter('type','challenge',this)">🎮 تحديات</button>
+                    <button class="filter-btn" onclick="setFilter('type','dessert',this)">🍰 حلويات</button>
+                    <button class="filter-btn" onclick="setFilter('type','breakfast',this)">🍳 فطار</button>
+                    <button class="filter-btn" onclick="setFilter('type','drink',this)">🥤 مشروبات</button>
+                </div>
+                <div class="filter-row">
+                    <span class="filter-label">⏱️ الوقت:</span>
+                    <button class="filter-btn active" onclick="setFilter('time','all',this)">الكل</button>
+                    <button class="filter-btn" onclick="setFilter('time','quick',this)">⚡ سريع (&lt;30 د)</button>
+                    <button class="filter-btn" onclick="setFilter('time','medium',this)">⏰ متوسط</button>
+                    <button class="filter-btn" onclick="setFilter('time','long',this)">🕐 طويل</button>
+                </div>
+                <div class="filter-row">
+                    <span class="filter-label">💪 الصعوبة:</span>
+                    <button class="filter-btn active" onclick="setFilter('level','all',this)">الكل</button>
+                    <button class="filter-btn" onclick="setFilter('level','easy',this)">🟢 سهل</button>
+                    <button class="filter-btn" onclick="setFilter('level','medium',this)">🟡 متوسط</button>
+                    <button class="filter-btn" onclick="setFilter('level','hard',this)">🔴 صعب</button>
+                </div>
+            </div>
+
+            <div class="recipe-counter" id="recipeCounter">📊 إجمالي الوصفات: 0</div>
+            <div class="recipe-grid" id="recipeGrid"></div>
+        </div>
+
+        <div id="favoritesSection" class="schedule-section">
+            <div class="section-title"><span>⭐</span> الوصفات المفضلة</div>
+            <div class="recipe-grid" id="favoritesGrid"></div>
+            <div class="empty-state" id="emptyFavorites" style="display:none;">
+                <div class="empty-icon">⭐</div>
+                <p>مفيش وصفات في المفضلة لسه. اضغط على ❤️ في أي وصفة لإضافتها!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== قاعدة البيانات الضخمة للوصفات =====
+        const allRecipes = [
+            // ============ وصفات 2026 ============
+            {
+                id: 1, emoji: "🍝", title: "باستا كاربونارا في 60 ثانية", year: 2026, type: "viral",
+                time: "20 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "35 جنيه", servings: "2 فرد", calories: "550 سعرة",
+                description: "وصفة باستا كاربونارا إيطالية أصلية بطريقة سريعة ومبسطة. فيديو مثالي للتيك توك!",
+                ingredients: [
+                    { qty: "250 جم", name: "سباغيتي" },
+                    { qty: "100 جم", name: "بيكون أو بانسيتا مقطعة" },
+                    { qty: "2", name: "صفار بيض" },
+                    { qty: "1", name: "بيضة كاملة" },
+                    { qty: "50 جم", name: "جبنة بارميزان مبشورة" },
+                    { qty: "50 جم", name: "جبنة بيكورينو مبشورة" },
+                    { qty: "2 فص", name: "ثوم مهروس" },
+                    { qty: "ملح وفلفل", name: "حسب الرغبة" }
+                ],
+                steps: [
+                    { title: "سلق المعكرونة", details: "حط المياه تغلي مع ملح كتير. اسلق السباغيتي حسب التعليمات (al dente). احتفظ بكوب من مياه السلق." },
+                    { title: "تحمير البيكون", details: "في طاسة على نار متوسطة، حمّر البيكون مع الثوم لمدة 4-5 دقايق لحد ما يبقى ذهبي ومقرمش." },
+                    { title: "تحضير خليط البيض", details: "في بولة، اخفق صفار البيض + البيضة الكاملة + الجبنة المبشورة + فلفل أسود كتير." },
+                    { title: "الخلط النهائي", details: "صفي المعكرونة وحطها على البيكون (الطاسة مطفية). اسكب خليط البيض بسرعة مع التقليب. لو ناشف، ضيف شوية من مياه السلق." },
+                    { title: "التقديم", details: "قدمها فوراً مع رشة بارميزان إضافية وفلفل أسود. ممكن تضيف بقدونس للتزيين." }
+                ],
+                tips: ["السر إن الطاسة تكون مطفية قبل ما تحط البيض عشان متعملش أومليت", "مياه السلق فيها نشا وبتخلي الصوص كريمي", "استخدم جبنة أصلية مش مبشورة جاهزة"],
+                hashtags: ["#كاربونارا", "#باستا", "#وصفة_سريعة", "#60_ثانية", "#carbonara", "#pasta", "#italian", "#fyp"]
+            },
+            {
+                id: 2, emoji: "🍔", title: "سموذي بوركس بيتي", year: 2026, type: "viral",
+                time: "40 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "50 جنيه", servings: "4 فرد", calories: "420 سعرة",
+                description: "بركس بيتي بالدجاج والجبنة بشكل مبتكر. وصفة ترند في 2026!",
+                ingredients: [
+                    { qty: "10 ورقة", name: "جلاش" },
+                    { qty: "500 جم", name: "صدور دجاج مقطعة مكعبات" },
+                    { qty: "2", name: "بصلة مفرومة" },
+                    { qty: "200 جم", name: "جبنة موزاريلا" },
+                    { qty: "3 م ك", name: "بقدونس مفروم" },
+                    { qty: "1/2 كوب", name: "زبدة مذابة" },
+                    { qty: "1 م ص", name: "كمون" },
+                    { qty: "1 م ص", name: "كركم" },
+                    { qty: "ملح وفلفل", name: "حسب الرغبة" }
+                ],
+                steps: [
+                    { title: "تجهيز الحشوة", details: "شوح البصل في زبدة لحد ما يبقى ذهبي. ضيف الدجاج والتوابب وقلب لحد ما يستوي. ضيف البقدونس وسيبه يبرد." },
+                    { title: "تجهيز الجلاش", details: "افرد ورقة الجلاش وادهنها زبدة. حط ورقة تانية وادهنها. كرر 5 طبقات." },
+                    { title: "الحشو واللف", details: "حط الحشوة على طرف الجلاش مع رشة موزاريلا. لف بشكل أسطواني محكم." },
+                    { title: "الخبز", details: "ادهن الوجه زبدة. حطه في فرن 180 درجة لمدة 25-30 دقيقة لحد ما يبقى ذهبي." },
+                    { title: "التقديم", details: "قدمه ساخن مع طحينة أو زبادي بالثوم." }
+                ],
+                tips: ["خلي الحشوة باردة تماماً قبل اللف", "متفتحش الفرن أول 20 دقيقة", "ممكن تجمده وتخبزه بعدين"],
+                hashtags: ["#بركس", "#جلاش", "#وصفة_بيتية", "#مقبلات", "#borek", "#pastry", "#egyptian"]
+            },
+            {
+                id: 3, emoji: "🥘", title: "كشري مصري أصيل", year: 2026, type: "viral",
+                time: "60 دقيقة", timeCategory: "long", level: "medium", levelText: "متوسط",
+                cost: "40 جنيه", servings: "6 أفراد", calories: "480 سعرة",
+                description: "الكشري المصري الأصلي بوصفة جدتي. الطبق الشعبي الأول في مصر!",
+                ingredients: [
+                    { qty: "2 كوب", name: "أرز مصري" },
+                    { qty: "1 كوب", name: "عدس أسود" },
+                    { qty: "1 كوب", name: "مكرونة صغيرة" },
+                    { qty: "1 كوب", name: "شعيرية" },
+                    { qty: "3 كوب", name: "حمص مسلوق" },
+                    { qty: "5 فص", name: "ثوم مفروم" },
+                    { qty: "1/2 كوب", name: "خل" },
+                    { qty: "1 كجم", name: "طماطم معصورة" },
+                    { qty: "2", name: "بصلة كبيرة مقطعة شرائح" },
+                    { qty: "2 م ك", name: "شتة (كمون + كزبرة + شطة)" }
+                ],
+                steps: [
+                    { title: "تجهيز العدس", details: "اغسل العدس واسلقه في مياه مع كمون لحد ما يستوي (مش مهروه). صفيه." },
+                    { title: "طهي الأرز", details: "اغسل الأرز. في طاسة، حط شوية زيت وضيف الأرز + العدس + مياه + ملح. استويه." },
+                    { title: "تحمير البصل", details: "في طاسة عميقة، حط زيت غزير واقلي البصل لحد ما يبقى لونه بني مقرمش (البصل الأحمر)." },
+                    { title: "عمل الصلصة", details: "في طاسة، حط زيت وشوح الثوم. ضيف الطماطم والخل والشطة والملح والكمون. سيبيها تغلي 15 دقيقة." },
+                    { title: "سلق المكرونة", details: "اسلق المكرونة والشعيرية في مياه مغلية مع ملح." },
+                    { title: "التقديم", details: "في طبق، حط الأرز بالعدس، فوقه المكرونة، ثم الشعيرية، ثم الحمص. صُب الصلصة وزين بالبصل المقلي." }
+                ],
+                tips: ["السر في البصل المحمر - لازم يكون مقرمش وداكن", "الصلصة لازم تكون حراقة وشوية حموضة", "ممكن تعمل الدقة (ثوم + خل + ليمون + شطة)"],
+                hashtags: ["#كشري", "#كشري_مصري", "#أكل_مصري", "#street_food", "#koshary", "#egyptian_food"]
+            },
+            {
+                id: 4, emoji: "🍕", title: "بيتزا مارغريتا في الطاسة", year: 2026, type: "viral",
+                time: "25 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "30 جنيه", servings: "2 فرد", calories: "650 سعرة",
+                description: "بيتزا مارغريتا أصلية بتتعمل في الطاسة من غير فرن! وصفة سريعة وسهلة.",
+                ingredients: [
+                    { qty: "2 كوب", name: "دقيق" },
+                    { qty: "1 م ص", name: "خميرة فورية" },
+                    { qty: "1 م ص", name: "سكر" },
+                    { qty: "3/4 كوب", name: "مياه دافية" },
+                    { qty: "2 م ك", name: "زيت زيتون" },
+                    { qty: "1/2 كوب", name: "صلصة طماطم" },
+                    { qty: "200 جم", name: "موزاريلا طازجة" },
+                    { qty: "حزمة", name: "ريحان طازج" },
+                    { qty: "ملح", name: "رشة" }
+                ],
+                steps: [
+                    { title: "العجين", details: "اخلط الدقيق + الخميرة + السكر + الملح. ضيف المياه الدافية والزيت. اعجن 5 دقايق. سيبيها ترتاح 20 دقيقة." },
+                    { title: "فرد العجين", details: "افرد العجين بشكل دائري سماكة 1 سم. حطه في طاسة تيفال مدهونة زيت على نار هادية." },
+                    { title: "الوجه", details: "دهن العجين بصلصة الطماطم. وزع الموزاريلا المقطعة. رشة ملح وزيت زيتون." },
+                    { title: "الطهي", details: "غطي الطاسة بسيبها على نار هادية جداً 10-12 دقيقة لحد ما الجبنة تسيح والعجين يستوي." },
+                    { title: "التقديم", details: "زين بأوراق الريحان الطازجة ورشة زيت زيتون. قدمها فوراً." }
+                ],
+                tips: ["النار لازم تكون هادية جداً عشان العجين يستوي من جوا متحترش من برا", "استخدم موزاريلا طازجة مش مبشورة", "الريحان يتحط بعد ما تطفى النار"],
+                hashtags: ["#بيتزا", "#بيتزا_بيتية", "#بدون_فرن", "#pizza", "#margherita", "#easy_recipe"]
+            },
+            {
+                id: 5, emoji: "🥗", title: "سلطة فتوش لبنانية", year: 2026, type: "healthy",
+                time: "15 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "25 جنيه", servings: "4 أفراد", calories: "220 سعرة",
+                description: "سلطة فتوش لبنانية منعشة بالصيف والخبز المحمص. خفيفة وصحية!",
+                ingredients: [
+                    { qty: "2", name: "خيارة مقطعة مكعبات" },
+                    { qty: "3", name: "طماطم مقطعة مكعبات" },
+                    { qty: "1", name: "فلفل أخضر مقطع" },
+                    { qty: "1 حزمة", name: "بقدونس مفروم" },
+                    { qty: "1/2 حزمة", name: "نعناع طازج" },
+                    { qty: "2", name: "بصلة خضراء" },
+                    { qty: "2 رغيف", name: "خبز عربي مقطع مكعبات" },
+                    { qty: "1/4 كوب", name: "دبس رمان" },
+                    { qty: "1/4 كوب", name: "زيت زيتون" },
+                    { qty: "2 م ك", name: "عصير ليمون" },
+                    { qty: "1 م ص", name: "سماق" }
+                ],
+                steps: [
+                    { title: "تحميص الخبز", details: "قطع الخبز مكعبات. حمصه في فرن 180 درجة أو في طاسة مع شوية زيت زيتون لحد ما يبقى مقرمش." },
+                    { title: "تقطيع الخضار", details: "قطع كل الخضار مكعبات صغيرة متساوية. فرم البقدونس والنعناع ناعم." },
+                    { title: "تحضير الدريسنج", details: "اخلط زيت الزيتون + الليمون + دبس الرمان + السماق + ملح + فلفل." },
+                    { title: "الخلط", details: "في بولة كبيرة، حط كل الخضار والأعشاب. صُب الدريسنج وقلب كويس." },
+                    { title: "التقديم", details: "قبل التقديم مباشرة، ضيف الخبز المحمص وقلب. زين بأوراق نعناع." }
+                ],
+                tips: ["حط الخبز المحمص آخر حاجة عشان يفضل مقرمش", "دبس الرمان هو السر في الطعم", "السماق بيزود الحموضة بشكل طبيعي"],
+                hashtags: ["#فتوش", "#سلطة", "#صحي", "#لبناني", "#fattoush", "#salad", "#healthy"]
+            },
+            {
+                id: 6, emoji: "🍳", title: "فول مدمس بالطحينة", year: 2026, type: "breakfast",
+                time: "10 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "15 جنيه", servings: "2 فرد", calories: "380 سعرة",
+                description: "الفول المدمس المصري الأصيل بالطحينة والليمون. فطار مصري حقيقي!",
+                ingredients: [
+                    { qty: "2 علبة", name: "فول مدمس" },
+                    { qty: "3 م ك", name: "طحينة" },
+                    { qty: "2", name: "ليمونة" },
+                    { qty: "2 فص", name: "ثوم مهروس" },
+                    { qty: "1/4 كوب", name: "زيت زيتون" },
+                    { qty: "1 م ص", name: "كمون" },
+                    { qty: "1", name: "طماطم مقطعة مكعبات" },
+                    { qty: "1", name: "بيضة مسلوقة (للتزيين)" }
+                ],
+                steps: [
+                    { title: "تسخين الفول", details: "حط الفول في طاسة على نار هادية. هرسه بالشوكة أو المضرب اليدوي." },
+                    { title: "تحضير الدريسنج", details: "اخلط الطحينة + الليمون + الثوم + الكمون + ملح + شوية مياه." },
+                    { title: "الخلط", details: "صُب خليط الطحينة على الفول الساخن وقلب كويس." },
+                    { title: "التقديم", details: "حط الفول في طبق. رشة زيت زيتون + كمون + بابريكا. زين بالطماطم والبيضة المسلوقة." },
+                    { title: "التقديم النهائي", details: "قدمه مع عيش طري ومخلل وجبنة بيضاء." }
+                ],
+                tips: ["الكمون الطازج المطحون في البيت أحسن بكتير", "ممكن تضيف شطة لو تحب", "الفول المدمس البروتين بتاعه عالي جداً"],
+                hashtags: ["#فول", "#فطار_مصري", "#فول_مدمس", "#foul", "#egyptian_breakfast", "#healthy"]
+            },
+            {
+                id: 7, emoji: "🍰", title: "تشيز كيك بدون فرن", year: 2026, type: "dessert",
+                time: "30 دقيقة + تبريد", timeCategory: "long", level: "medium", levelText: "متوسط",
+                cost: "80 جنيه", servings: "8 أفراد", calories: "420 سعرة",
+                description: "تشيز كيك كريمي بدون فرن. حلى سهل وسريع للتيك توك!",
+                ingredients: [
+                    { qty: "200 جم", name: "بسكويت دايجستيف مطحون" },
+                    { qty: "100 جم", name: "زبدة مذابة" },
+                    { qty: "500 جم", name: "جبنة كريمي" },
+                    { qty: "1 كوب", name: "سكر بودرة" },
+                    { qty: "1 كوب", name: "كريمة خفق" },
+                    { qty: "2 م ص", name: "فانيليا" },
+                    { qty: "2 م ك", name: "جيلاتين مذاب" },
+                    { qty: "1 كوب", name: "صوص توت للتزيين" }
+                ],
+                steps: [
+                    { title: "قاعدة البسكويت", details: "اخلط البسكويت المطحون مع الزبدة المذابة. رصها في قالب تشيز كيك. حطها في الثلاجة 15 دقيقة." },
+                    { title: "خليط الجبنة", details: "اخفق الجبنة الكريمي مع السكر البودرة والفانيليا لحد ما يبقى كريمي." },
+                    { title: "إضافة الكريمة", details: "اخفق الكريمة الباردة لحد ما تتماسك. ضيفها بخفة على خليط الجبنة." },
+                    { title: "الجيلاتين", details: "ذب الجيلاتين في 3 م ك مياه سخنة. ضيفه على الخليط وقلب." },
+                    { title: "التبريد", details: "صُب الخليط على القاعدة. حطه في الثلاجة 4 ساعات على الأقل." },
+                    { title: "التقديم", details: "فك التشيز كيك من القالب. زين بصوص التوت أو الفراولة." }
+                ],
+                tips: ["كل المكونات لازم تكون باردة", "متفتحش القالب قبل 4 ساعات", "ممكن تستخدم أي صوص فاكهة"],
+                hashtags: ["#تشيز_كيك", "#حلى_سهل", "#بدون_فرن", "#cheesecake", "#dessert", "#no_bake"]
+            },
+            {
+                id: 8, emoji: "🌮", title: "تاكو لحم مفروم مكسيكي", year: 2026, type: "world",
+                time: "25 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "60 جنيه", servings: "4 أفراد", calories: "450 سعرة",
+                description: "تاكو مكسيكي أصيل بلحم مفروم متبل. وصفة عالمية سهلة!",
+                ingredients: [
+                    { qty: "500 جم", name: "لحم مفروم" },
+                    { qty: "8 قطع", name: "خبز تاكو (تورتيلا)" },
+                    { qty: "1", name: "بصلة مفرومة" },
+                    { qty: "2 فص", name: "ثوم" },
+                    { qty: "2 م ك", name: "توابل تاكو" },
+                    { qty: "1 كوب", name: "جبنة شيدر مبشورة" },
+                    { qty: "1", name: "خس مقطع شرائح" },
+                    { qty: "2", name: "طماطم مقطعة" },
+                    { qty: "1/2 كوب", name: "صوص سالسا" },
+                    { qty: "1/2 كوب", name: "قشدة حامضة" }
+                ],
+                steps: [
+                    { title: "تحمير اللحم", details: "في طاسة، شوح البصل والثوم. ضيف اللحم المفروم وقلب لحد ما يستوي." },
+                    { title: "التتبيل", details: "ضف توابل التاكو + 1/2 كوب مياه. سيبه يغلي 5 دقايق لحد ما يسمك." },
+                    { title: "تسخين التورتيلا", details: "سخن خبز التورتيلا في طاسة جافة دقيقة لكل ناحية." },
+                    { title: "التجميع", details: "حط اللحم في التورتيلا. ضيف الخس + الطماطم + الجبنة + القشدة الحامضة + السالسا." },
+                    { title: "التقديم", details: "قدمها فوراً مع ليمون وكزبرة طازجة." }
+                ],
+                tips: ["توابل التاكو الجاهزة أسهل", "ممكن تعمل التورتيلا في البيت", "القشدة الحامضة هي السر"],
+                hashtags: ["#تاكو", "#مكسيكي", "#taco", "#mexican", "#street_food", "#world_cuisine"]
+            },
+            {
+                id: 9, emoji: "🥤", title: "سموذي مانجو بالزبادي", year: 2026, type: "drink",
+                time: "5 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "20 جنيه", servings: "2 فرد", calories: "180 سعرة",
+                description: "سموذي مانجو منعش بالزبادي والعسل. مشروب صحي ولذيذ!",
+                ingredients: [
+                    { qty: "2", name: "مانجو ناضجة مقطعة" },
+                    { qty: "1 كوب", name: "زبادي يوناني" },
+                    { qty: "1/2 كوب", name: "ثلج" },
+                    { qty: "2 م ك", name: "عسل" },
+                    { qty: "1 م ص", name: "فانيليا" },
+                    { qty: "1/4 كوب", name: "عصير برتقال" }
+                ],
+                steps: [
+                    { title: "التحضير", details: "قشر المانجو وقطعها مكعبات. لو ممكن فرملها قبل واستخدمها مثلجة." },
+                    { title: "الخلط", details: "في الخلاط، حط المانجو + الزبادي + العسل + الفانيليا + عصير البرتقال." },
+                    { title: "الخلط النهائي", details: "ضف الثلج واخلط لحد ما يبقى كريمي وناعم." },
+                    { title: "التقديم", details: "صُبه في كاسات عالية. زين بقطعة مانجو وأوراق نعناع." }
+                ],
+                tips: ["استخدم مانجو ناضجة أوي عشان الحلاوة", "الزبادي اليوناني بيزود البروتين", "ممكن تضيف موزة لزيادة الكثافة"],
+                hashtags: ["#سموذي", "#مانجو", "#مشروبات_صحية", "#smoothie", "#mango", "#healthy_drink"]
+            },
+            {
+                id: 10, emoji: "🍗", title: "فراخ مشوية بالثوم والليمون", year: 2026, type: "viral",
+                time: "45 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "90 جنيه", servings: "4 أفراد", calories: "380 سعرة",
+                description: "فراخ مشوية عصير بالثوم والليمون. وصفة فيرال على تيك توك!",
+                ingredients: [
+                    { qty: "1", name: "فرخة كاملة أو 8 قطع" },
+                    { qty: "6 فص", name: "ثوم مهروس" },
+                    { qty: "3", name: "ليمونة (عصير + بشر)" },
+                    { qty: "1/3 كوب", name: "زيت زيتون" },
+                    { qty: "2 م ك", name: "إكليل الجبل (روزماري)" },
+                    { qty: "1 م ك", name: "أوريغانو" },
+                    { qty: "1 م ك", name: "بابريكا" },
+                    { qty: "ملح وفلفل", name: "حسب الرغبة" }
+                ],
+                steps: [
+                    { title: "التتبيلة", details: "اخلط الثوم + عصير الليمون + بشر الليمون + زيت الزيتون + كل التوابب." },
+                    { title: "تتبيل الفراخ", details: "اعمل فتحات صغيرة في الفراخ. دلكها بالتتبيلة من برا وجوا. سيبها في الثلاجة ساعتين على الأقل." },
+                    { title: "الشوي", details: "سخن الشواية أو الفرن 200 درجة. اشوي الفراخ 35-40 دقيقة مع التقليب كل 10 دقايق." },
+                    { title: "الراحة", details: "سيب الفراخ ترتاح 5 دقايق بعد الشوي قبل التقطيع." },
+                    { title: "التقديم", details: "قدمها مع بطاطس مشوية وسلطة خضراء. زين بشرائح ليمون وإكليل الجبل." }
+                ],
+                tips: ["التتبيلة ليلة كاملة = طعم أحسن بكتير", "متقطعش الفراخ فوراً - سيبها ترتاح", "استخدم ترموميتر - 75 درجة داخلية"],
+                hashtags: ["#فراخ_مشوية", "#دجاج", "#مشويات", "#grilled_chicken", "#lemon_garlic", "#viral"]
+            },
+            {
+                id: 11, emoji: "🧆", title: "فلافل مقرمشة", year: 2026, type: "viral",
+                time: "30 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "25 جنيه", servings: "4 أفراد", calories: "320 سعرة",
+                description: "فلافل مصرية مقرمشة من برا وطرية من جوا. سر الفلافل الحقيقي!",
+                ingredients: [
+                    { qty: "2 كوب", name: "فول ناشع منقوع ليلة" },
+                    { qty: "1", name: "بصلة كبيرة" },
+                    { qty: "1 حزمة", name: "بقدونس" },
+                    { qty: "1 حزمة", name: "كزبرة خضراء" },
+                    { qty: "4 فص", name: "ثوم" },
+                    { qty: "2 م ك", name: "سمسم" },
+                    { qty: "1 م ك", name: "كمون" },
+                    { qty: "1 م ك", name: "كزبرة ناشفة" },
+                    { qty: "1 م ص", name: "بيكنج باودر" },
+                    { qty: "زيت", name: "للقلي" }
+                ],
+                steps: [
+                    { title: "نقع الفول", details: "انقع الفول الناشف في مياه 12-24 ساعة. متسلقش الفول!" },
+                    { title: "الفرم", details: "في الكبة، فرم الفول مع البصل والثوم والأعشاب. فرم ناعم بس مش عجينة." },
+                    { title: "التتبيل", details: "ضف التوابب + السمسم + البيكنج باودر + ملح. اعجن كويس." },
+                    { title: "التشكيل", details: "اعمل كرات متوسطة الحجم. ممكن تستخدم قالب الفلافل." },
+                    { title: "القلي", details: "سخن زيت غزير على نار متوسطة. قلي الفلافل 3-4 دقايق لحد ما تبقى ذهبية." },
+                    { title: "التقديم", details: "قدمها مع طحينة وسلطة وخبز عربي." }
+                ],
+                tips: ["الفول الناشف مش المسلوق - ده سر الفلافل", "البيكنج باودر يضاف قبل القلي مباشرة", "الزيت لازم يكون حرارته 180 درجة"],
+                hashtags: ["#فلافل", "#فلافل_مصري", "#falafel", "#egyptian", "#street_food", "#vegan"]
+            },
+            {
+                id: 12, emoji: "🍲", title: "ملوخية بالأرانب", year: 2026, type: "viral",
+                time: "90 دقيقة", timeCategory: "long", level: "hard", levelText: "صعب",
+                cost: "120 جنيه", servings: "6 أفراد", calories: "520 سعرة",
+                description: "ملوخية مصرية أصلية بالأرانب والتقلية. الطبق المصري الأصيل!",
+                ingredients: [
+                    { qty: "1 كجم", name: "ملوخية مفرومة" },
+                    { qty: "1", name: "أرنب مقطع (أو فراخ)" },
+                    { qty: "5 فص", name: "ثوم مدقوق" },
+                    { qty: "2 م ك", name: "سمن للتقلية" },
+                    { qty: "1 م ص", name: "كزبرة ناشفة" },
+                    { qty: "2", name: "حبهان" },
+                    { qty: "1", name: "ورقة لورا" },
+                    { qty: "2", name: "بصلة" },
+                    { qty: "2 كوب", name: "مرقة" },
+                    { qty: "أرز أبيض", name: "للتقديم" }
+                ],
+                steps: [
+                    { title: "سلق اللحم", details: "اسلق الأرانب مع البصل والحبهان وورقة اللورا والملح لحد ما يستوي تماماً." },
+                    { title: "عمل المرقة", details: "صفي المرقة وسيبها على جنب. هتحتاج 4-5 كوب." },
+                    { title: "طهي الملوخية", details: "في طاسة كبيرة، حط المرقة تغلي. ضيف الملوخية وقلب. سيبها على نار هادية 20 دقيقة." },
+                    { title: "التقلية", details: "في طاسة صغيرة، سخّن السمن. حط الثوم المدقوق + الكزبرة الناشفة. لحد ما يحمر." },
+                    { title: "الخلط النهائي", details: "صُب التقلية على الملوخية. قلب كويس وسيبها تغلي 5 دقايق." },
+                    { title: "التقديم", details: "قدم الملوخية مع الأرز الأبيض والأرانب المشوية أو المحمرة." }
+                ],
+                tips: ["التقلية لازم تتعمل في آخر لحظة", "متغليش الملوخية كتير أوي", "الأرانب اختياري - الفراخ كويسة كمان"],
+                hashtags: ["#ملوخية", "#أكل_مصري", "#ملوخية_بالأرانب", "#molokhia", "#egyptian_food"]
+            },
+            {
+                id: 13, emoji: "🥙", title: "شاورما لحم في البيت", year: 2026, type: "viral",
+                time: "30 دقيقة + تتبيل", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "80 جنيه", servings: "4 أفراد", calories: "580 سعرة",
+                description: "شاورما لحم زي المحلات بالظبط! سر التتبيلة في الوصفة.",
+                ingredients: [
+                    { qty: "1 كجم", name: "لحم شرائح رقيقة" },
+                    { qty: "1/2 كوب", name: "خل أبيض" },
+                    { qty: "1/4 كوب", name: "زيت نباتي" },
+                    { qty: "4 فص", name: "ثوم مهروس" },
+                    { qty: "2 م ك", name: "بهارات شاورما" },
+                    { qty: "1 م ك", name: "كمون" },
+                    { qty: "1 م ك", name: "كركم" },
+                    { qty: "1", name: "ليمونة" },
+                    { qty: "خبز شراك", name: "للتقديم" },
+                    { qty: "طحينة + مخلل", name: "للتقديم" }
+                ],
+                steps: [
+                    { title: "التتبيلة", details: "اخلط الخل + الزيت + الثوم + كل التوابب + عصير الليمون." },
+                    { title: "تتبيل اللحم", details: "قلب اللحم في التتبيلة كويس. غطيه وسيبه في الثلاجة 4 ساعات (أفضل ليلة كاملة)." },
+                    { title: "الطهي", details: "في طاسة كبيرة حامية جداً، حط اللحم بدون مياه. قلّب على نار عالية 5-7 دقايق." },
+                    { title: "التحمير", details: "خلي اللحم يتحمر ويأخد لون. ممكن تحطه تحت الشواية دقايق." },
+                    { title: "التقديم", details: "لف الشاورما في خبز شراك مع طحينة ومخلل وبطاطس محمرة." }
+                ],
+                tips: ["التتبيلة ليلة كاملة = طعم زي المحلات بالظبط", "الطاسة لازم تكون سخنة أوي", "متحطش اللحم كتير في الطاسة"],
+                hashtags: ["#شاورما", "#شاورما_لحم", "#shawarma", "#street_food", "#egyptian"]
+            },
+            {
+                id: 14, emoji: "🥘", title: "محشي كوسة وباذنجان", year: 2026, type: "viral",
+                time: "120 دقيقة", timeCategory: "long", level: "hard", levelText: "صعب",
+                cost: "70 جنيه", servings: "6 أفراد", calories: "380 سعرة",
+                description: "محشي مصري أصلي بالكوسة والباذنجان. وصفة جدتي السرية!",
+                ingredients: [
+                    { qty: "10", name: "كوسة" },
+                    { qty: "5", name: "باذنجان" },
+                    { qty: "2 كوب", name: "أرز مصري" },
+                    { qty: "1/2 كجم", name: "لحم مفروم" },
+                    { qty: "2", name: "طماطم مبشورة" },
+                    { qty: "1/2 كوب", name: "شبت مفروم" },
+                    { qty: "1/2 كوب", name: "بقدونس مفروم" },
+                    { qty: "1/4 كوب", name: "زيت أو سمن" },
+                    { qty: "2 م ك", name: "شطة" },
+                    { qty: "3 لتر", name: "مرقة دجاج" }
+                ],
+                steps: [
+                    { title: "تجهيز الخضار", details: "افرغ الكوسة والباذنجان من الداخل باستخدام أداة المحشي. اغسلهم كويس." },
+                    { title: "الحشوة", details: "اغسل الأرز. اخلطه مع اللحم المفروم + الطماطم + الأعشاب + التوابب + الزيت." },
+                    { title: "الحشو", details: "احشو الكوسة والباذنجان بالحشوة. متحشيش أوي عشان الأرز هيفتح." },
+                    { title: "الرص", details: "رص المحشي في طاسة كبيرة. حط طبق فوقه عشان متفكش." },
+                    { title: "الطهي", details: "صُب المرقة الساخنة + شطة. سيبه يغلي ثم اخفض النار. اطبخ 90 دقيقة." },
+                    { title: "التقديم", details: "قدمه ساخن مع زبادي أو سلطة خضراء." }
+                ],
+                tips: ["الأرز لازم يكون منقوع 30 دقيقة قبل", "متحشيش المحشي زيادة", "المرقة لازم تكون ساخنة"],
+                hashtags: ["#محشي", "#محشي_مصري", "#mahshi", "#egyptian", "#traditional"]
+            },
+            {
+                id: 15, emoji: "🍜", title: "شوربة عدس كريمية", year: 2026, type: "healthy",
+                time: "30 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "20 جنيه", servings: "4 أفراد", calories: "220 سعرة",
+                description: "شوربة عدس كريمية صحية ودافية. مثالية للشتاء!",
+                ingredients: [
+                    { qty: "2 كوب", name: "عدس أصفر" },
+                    { qty: "2", name: "جزرة مقطعة" },
+                    { qty: "1", name: "بصلة كبيرة" },
+                    { qty: "2 فص", name: "ثوم" },
+                    { qty: "1 م ك", name: "كمون" },
+                    { qty: "1 م ص", name: "كركم" },
+                    { qty: "6 كوب", name: "مرقة خضار" },
+                    { qty: "1/2 كوب", name: "كريمة طبخ (اختياري)" },
+                    { qty: "ليمون + زيت", name: "للتقديم" }
+                ],
+                steps: [
+                    { title: "التحمير", details: "شوح البصل والجزر في زيت. ضيف الثوم والعدس والتوابب." },
+                    { title: "الطهي", details: "صُب المرقة. سيبها تغلي ثم اخفض النار 20 دقيقة لحد ما العدس يستوي." },
+                    { title: "الهرس", details: "اهرس الشوربة بالخلاط اليدوي لحد ما تبقى كريمية." },
+                    { title: "الكريمة", details: "ضف الكريمة (لو عايز) وملح وفلفل." },
+                    { title: "التقديم", details: "قدمها مع رشة كمون + عصير ليمون + زيت زيتون + خبز محمص." }
+                ],
+                tips: ["الكمون المحمص في طاسة بيزود النكهة", "العدس الأصفر أسرع في الطهي", "ممكن تجمدها وتسخنها بعدين"],
+                hashtags: ["#شوربة_عدس", "#صحي", "#lentil_soup", "#healthy", "#winter_food"]
+            },
+            {
+                id: 16, emoji: "🥩", title: "ستيك لحم بصوص الفطر", year: 2026, type: "viral",
+                time: "25 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "150 جنيه", servings: "2 فرد", calories: "620 سعرة",
+                description: "ستيك لحم مشوي بصوص الفطر الكريمي. وصفة فاخرة وسهلة!",
+                ingredients: [
+                    { qty: "2", name: "ستيك ريب آي (250 جم)" },
+                    { qty: "250 جم", name: "فطر مقطع شرائح" },
+                    { qty: "1 كوب", name: "كريمة طبخ" },
+                    { qty: "2 فص", name: "ثوم" },
+                    { qty: "3 م ك", name: "زبدة" },
+                    { qty: "2 م ك", name: "زيت زيتون" },
+                    { qty: "روزماري + زعتر", name: "أعشاب طازجة" },
+                    { qty: "ملح وفلفل", name: "حسب الرغبة" }
+                ],
+                steps: [
+                    { title: "تجهيز الستيك", details: "اخرج الستيك من الثلاجة 30 دقيقة قبل الطهي. جففه كويس بالمناديل. تَبّله بملح وفلفل كتير." },
+                    { title: "الشوي", details: "سخن الطاسة أوي مع الزيت. حط الستيك 3-4 دقايق لكل ناحية (medium rare). ضيف الزبدة + الثوم + الأعشاب وروّع عليهم." },
+                    { title: "الراحة", details: "ارفع الستيك وسيبه يرتاح 5 دقايق على board." },
+                    { title: "صوص الفطر", details: "في نفس الطاسة، شوح الفطر 5 دقايق. ضيف الكريمة والملح والفلفل. سيبه يسمك 3 دقايق." },
+                    { title: "التقديم", details: "قطع الستيك شرائح. صُب صوص الفطر فوقه. قدمه مع بطاطس مهروسة." }
+                ],
+                tips: ["الستيك لازم يكون في درجة حرارة الغرفة", "متحركوش الستيك وهو بيتشوى", "الراحة مهمة جداً - متقطعوش فوراً"],
+                hashtags: ["#ستيك", "#لحم", "#steak", "#mushroom_sauce", "#gourmet"]
+            },
+            {
+                id: 17, emoji: "🍤", title: "روبيان مقلي بالثوم", year: 2026, type: "viral",
+                time: "15 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "100 جنيه", servings: "3 أفراد", calories: "280 سعرة",
+                description: "روبيان (جمبري) مقلي بالثوم والزبدة. سريع ولذيذ!",
+                ingredients: [
+                    { qty: "500 جم", name: "روبيان مقشر" },
+                    { qty: "6 فص", name: "ثوم مقطع شرائح" },
+                    { qty: "4 م ك", name: "زبدة" },
+                    { qty: "2 م ك", name: "زيت زيتون" },
+                    { qty: "1/4 كوب", name: "بقدونس مفروم" },
+                    { qty: "1", name: "ليمونة" },
+                    { qty: "1/2 م ص", name: "شطة flakes" },
+                    { qty: "ملح وفلفل", name: "حسب الرغبة" }
+                ],
+                steps: [
+                    { title: "التجهيز", details: "جفف الروبيان كويس بالمناديل. تَبّله بملح وفلفل." },
+                    { title: "القلي", details: "سخن الزيت والزبدة في طاسة كبيرة. حط الروبيان 2 دقيقة لكل ناحية." },
+                    { title: "الثوم", details: "ارفع الروبيان. في نفس الطاسة، شوح الثوم 30 ثانية. ضيف الشطة." },
+                    { title: "الخلط", details: "ارجع الروبيان للطاسة. ضيف البقدونس وعصير الليمون. قلب دقيقة." },
+                    { title: "التقديم", details: "قدمه فوراً مع أرز أبيض أو خبز." }
+                ],
+                tips: ["الروبيان يستوي بسرعة - متطهوش زيادة", "الثوم يتحرق بسرعة - حركه باستمرار", "الليمون يتحط في آخر لحظة"],
+                hashtags: ["#جمبري", "#روبيان", "#shrimp", "#garlic_butter", "#seafood"]
+            },
+            {
+                id: 18, emoji: "🥞", title: "بان كيك fluffy أمريكي", year: 2026, type: "breakfast",
+                time: "20 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "25 جنيه", servings: "4 أفراد", calories: "350 سعرة",
+                description: "بان كيك أمريكي fluffy وطري. فطار مثالي!",
+                ingredients: [
+                    { qty: "2 كوب", name: "دقيق" },
+                    { qty: "2 م ك", name: "سكر" },
+                    { qty: "2 م ص", name: "بيكنج باودر" },
+                    { qty: "1/2 م ص", name: "بيكربونات الصوديوم" },
+                    { qty: "2", name: "بيضة" },
+                    { qty: "1 3/4 كوب", name: "لبن" },
+                    { qty: "4 م ك", name: "زبدة مذابة" },
+                    { qty: "1 م ص", name: "فانيليا" },
+                    { qty: "رشة ملح", name: "" },
+                    { qty: "عسل أو شربات", name: "للتقديم" }
+                ],
+                steps: [
+                    { title: "المكونات الجافة", details: "اخلط الدقيق + السكر + البيكنج باودر + البيكربونات + الملح." },
+                    { title: "المكونات السائلة", details: "اخفق البيض + اللبن + الزبدة المذابة + الفانيليا." },
+                    { title: "الخلط", details: "ضف السوائل على الجاف. قلب بخفة (مفيش مشكلة لو فيه كتل صغيرة)." },
+                    { title: "الطهي", details: "سخن طاسة تيفال على نار متوسطة. حط مغرفة عجين. لما تظهر فقاعات على الوجه، اقلبها." },
+                    { title: "التقديم", details: "رص البان كيك. ضيف زبدة + عسل أو شربات + فراولة." }
+                ],
+                tips: ["متخلطش العجين أوي - ده سر الـ fluffiness", "الطاسة متكونش سخنة أوي", "الفقاعات على الوجه = وقت القلب"],
+                hashtags: ["#بان_كيك", "#فطار", "#pancakes", "#breakfast", "#fluffy"]
+            },
+            {
+                id: 19, emoji: "🍆", title: "بابا غنوج", year: 2026, type: "viral",
+                time: "40 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "20 جنيه", servings: "4 أفراد", calories: "180 سعرة",
+                description: "بابا غنوج بالطحينة والثوم. مقبل شامي لذيذ!",
+                ingredients: [
+                    { qty: "3", name: "باذنجان كبير" },
+                    { qty: "1/3 كوب", name: "طحينة" },
+                    { qty: "3 فص", name: "ثوم مهروس" },
+                    { qty: "3 م ك", name: "عصير ليمون" },
+                    { qty: "1/4 كوب", name: "زيت زيتون" },
+                    { qty: "1 م ص", name: "كمون" },
+                    { qty: "بقدونس + بابريكا", name: "للتزيين" }
+                ],
+                steps: [
+                    { title: "شوي الباذنجان", details: "اثقب الباذنجان بشوكة. اشويه على نار مباشرة أو في الفرن 200 درجة 30 دقيقة لحد ما يطرى." },
+                    { title: "التقشير", details: "سيبه يبرد شوية. قشره واهرسه بالشوكة." },
+                    { title: "الخلط", details: "اخلط الباذنجان + الطحينة + الثوم + الليمون + الملح." },
+                    { title: "التقديم", details: "حطه في طبق. رشة زيت زيتون + بابريكا + بقدونس. قدمه مع خبز." }
+                ],
+                tips: ["الشوي على نار مباشرة بيعطي نكهة مدخنة", "الطحينة الجيدة مهمة جداً", "ممكن تضيف زبادي لخليط أخف"],
+                hashtags: ["#بابا_غنوج", "#مقبلات", "#babaganoush", "#middle_eastern", "#vegan"]
+            },
+            {
+                id: 20, emoji: "🍫", title: "براونيز شوكولاتة", year: 2026, type: "dessert",
+                time: "40 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "50 جنيه", servings: "12 قطعة", calories: "280 سعرة",
+                description: "براونيز شوكولاتة غني بطبقة كريمية من فوق. حلى سهل!",
+                ingredients: [
+                    { qty: "200 جم", name: "شوكولاتة داكنة" },
+                    { qty: "150 جم", name: "زبدة" },
+                    { qty: "1 1/2 كوب", name: "سكر" },
+                    { qty: "3", name: "بيض" },
+                    { qty: "1 م ص", name: "فانيليا" },
+                    { qty: "3/4 كوب", name: "دقيق" },
+                    { qty: "1/4 كوب", name: "كاكاو" },
+                    { qty: "1/4 م ص", name: "ملح" },
+                    { qty: "1 كوب", name: "شوكولاتة شيبس" }
+                ],
+                steps: [
+                    { title: "التذويب", details: "ذب الشوكولاتة مع الزبدة في حمام مائي أو ميكروويف." },
+                    { title: "البيض", details: "اخفق البيض + السكر + الفانيليا 3 دقايق لحد ما يفتح لونه." },
+                    { title: "الخلط", details: "ضف خليط الشوكولاتة على البيض. ضف الدقيق + الكاكاو + الملح. قلب بخفة." },
+                    { title: "الخبز", details: "صُب الخليط في صينية مبطنة. ضيف شوكولاتة شيبس. اخبز 180 درجة 25 دقيقة." },
+                    { title: "التبريد", details: "سيبه يبرد تماماً قبل التقطيع." }
+                ],
+                tips: ["الوسط لازم يفضل طري شوية", "التبريد الكامل مهم قبل التقطيع", "شوكولاتة داكنة 70% أحسن"],
+                hashtags: ["#براونيز", "#شوكولاتة", "#brownies", "#chocolate", "#dessert"]
+            },
+            // ============ وصفات 2027 ============
+            {
+                id: 21, emoji: "🤖", title: "وصفة ChatGPT المبتكرة", year: 2027, type: "ai",
+                time: "35 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "60 جنيه", servings: "4 أفراد", calories: "480 سعرة",
+                description: "اطلب من AI يطلعلك وصفة مبتكرة واعملها! تريند 2027!",
+                ingredients: [
+                    { qty: "500 جم", name: "صدور دجاج" },
+                    { qty: "1", name: "بطاطا حلوة مقطعة" },
+                    { qty: "1/2 كوب", name: "صوص صويا" },
+                    { qty: "2 م ك", name: "عسل" },
+                    { qty: "1 م ك", name: "زنجبيل طازج" },
+                    { qty: "2 فص", name: "ثوم" },
+                    { qty: "1", name: "فلفل ملون" },
+                    { qty: "سمسم + بصل أخضر", name: "للتزيين" }
+                ],
+                steps: [
+                    { title: "التحضير", details: "قطع الدجاج مكعبات. حضّر الصوص: صوص الصويا + العسل + الزنجبيل + الثوم." },
+                    { title: "التتبيل", details: "تبل الدجاج في الصوص 15 دقيقة." },
+                    { title: "الطهي", details: "في طاسة حامية، اشوي الدجاج 5-7 دقايق. ضيف الفلفل والبطاطا." },
+                    { title: "اللمسة الأخيرة", details: "سيب الصوص يسمك. زين بالسمسم والبصل الأخضر." },
+                    { title: "التقديم", details: "قدمه مع أرز أبيض." }
+                ],
+                tips: ["اسأل AI عن بدائل المكونات", "جرب توابل مختلفة كل مرة", "صوّر عملية التفاعل مع AI"],
+                hashtags: ["#AI_طبخ", "#ChatGPT_وصفات", "#AI_recipe", "#future_food", "#2027"]
+            },
+            {
+                id: 22, emoji: "🥗", title: "بوكي بول هاواي", year: 2027, type: "healthy",
+                time: "25 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "70 جنيه", servings: "2 فرد", calories: "420 سعرة",
+                description: "Poke Bowl هاواي صحي بالسلامون والأفوكادو. تريند 2027!",
+                ingredients: [
+                    { qty: "200 جم", name: "سلامون طازج (سوشي جريد)" },
+                    { qty: "1 كوب", name: "أرز سوشي" },
+                    { qty: "1", name: "أفوكادو" },
+                    { qty: "1", name: "خيارة" },
+                    { qty: "1/2 كوب", name: "إدامامي" },
+                    { qty: "1/4 كوب", name: "صوص الصويا" },
+                    { qty: "2 م ك", name: "سمسم محمص" },
+                    { qty: "1 م ك", name: "زيت سمسم" },
+                    { qty: "أعشاب بحرية", name: "نوري" }
+                ],
+                steps: [
+                    { title: "الأرز", details: "اطبخ أرز السوشي. ضيف شوية خل أرز + سكر + ملح." },
+                    { title: "تقطيع السلامون", details: "قطع السلامون مكعبات 2 سم. تبل بصوص الصويا + زيت السمسم." },
+                    { title: "تجهيز الخضار", details: "قطع الأفوكادو والخيار شرائح. جهز الإدامامي." },
+                    { title: "التجميع", details: "في بولة، حط الأرز. رتب السلامون + الأفوكادو + الخيار + الإدامامي فوقه." },
+                    { title: "التقديم", details: "زين بالسمسم والأعشاب البحرية. قدمه مع صوص الصويا." }
+                ],
+                tips: ["استخدم سلامون سوشي جريد بس", "الأرز لازم يكون دافي مش سخن", "ممكن تستبدل السلامون بالتونة"],
+                hashtags: ["#poke_bowl", "#بوكي", "#healthy", "#hawaiian", "#2027_trend"]
+            },
+            {
+                id: 23, emoji: "🎬", title: "باستا سينمائية بالترافل", year: 2027, type: "asmr",
+                time: "30 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "120 جنيه", servings: "2 فرد", calories: "580 سعرة",
+                description: "باستا فاخرة بصوص الترافل. فيديو سينمائي ASMR!",
+                ingredients: [
+                    { qty: "250 جم", name: "tagliatelle طازج" },
+                    { qty: "2 م ك", name: "زبدة" },
+                    { qty: "1 كوب", name: "كريمة طبخ" },
+                    { qty: "1/2 كوب", name: "بارميزان مبشور" },
+                    { qty: "1 م ص", name: "زيت ترافل" },
+                    { qty: "2 صفار", name: "بيض" },
+                    { qty: "ملح + فلفل أسود", name: "طازج" },
+                    { qty: "بقدونس", name: "للتزيين" }
+                ],
+                steps: [
+                    { title: "سلق الباستا", details: "اسلق الباستا في مياه مالحة al dente. احتفظ بكوب مياه." },
+                    { title: "الصوص", details: "في طاسة، ذوب الزبدة. ضيف الكريمة وسيبها تغلي." },
+                    { title: "الجبنة", details: "اطفي النار. ضيف البارميزان وقلب لحد ما يسيح." },
+                    { title: "البيض", details: "ضف صفار البيض بسرعة مع التقليب." },
+                    { title: "الخلط", details: "ضف الباستا + زيت الترافل + فلفل أسود كتير. لو ناشف، ضيف مياه السلق." },
+                    { title: "التقديم", details: "قدمها فوراً مع رشة بارميزان وبقدونس." }
+                ],
+                tips: ["صور بـ slow motion - سكب الصوص", "استخدم ميكروفون قريب للأصوات", "الإضاءة الدافية مهمة"],
+                hashtags: ["#truffle_pasta", "#cinematic_cooking", "#ASMR", "#pasta", "#luxury_food"]
+            },
+            {
+                id: 24, emoji: "🌱", title: "برجر نباتي بالعدس", year: 2027, type: "healthy",
+                time: "40 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "45 جنيه", servings: "4 برجر", calories: "320 سعرة",
+                description: "برجر نباتي بالعدس والبنجر. صحي ولذيذ!",
+                ingredients: [
+                    { qty: "1 كوب", name: "عدس أخضر مسلوق" },
+                    { qty: "1", name: "بنجر مبشور" },
+                    { qty: "1/2 كوب", name: "بقسماط" },
+                    { qty: "1", name: "بصلة مفرومة" },
+                    { qty: "2 فص", name: "ثوم" },
+                    { qty: "2 م ك", name: "صوص باربكيو" },
+                    { qty: "1 م ك", name: "كمون مدخن" },
+                    { qty: "4 قطع", name: "خبز برجر" },
+                    { qty: "خس + طماطم + بصل", name: "للتقديم" }
+                ],
+                steps: [
+                    { title: "الهرس", details: "اهرس العدس جزئياً (سيب حبات كاملة للقوام)." },
+                    { title: "الخلط", details: "اخلط العدس + البنجر + البقسماط + البصل + الثوم + التوابب." },
+                    { title: "التشكيل", details: "اعمل 4 أقراص برجر. حطها في الثلاجة 30 دقيقة." },
+                    { title: "الطهي", details: "اشوي الأقراص في طاسة 4-5 دقايق لكل ناحية." },
+                    { title: "التقديم", details: "حط البرجر في الخبز مع الخضار وصوص الباربيكيو." }
+                ],
+                tips: ["التبريد مهم عشان متمتعش", "البنجر بيعطي لون حلو", "ممكن تجمدها"],
+                hashtags: ["#برجر_نباتي", "#vegan_burger", "#plant_based", "#healthy", "#2027"]
+            },
+            {
+                id: 25, emoji: "⚡", title: "وجبة 5 دقايق - توست أفوكادو", year: 2027, type: "breakfast",
+                time: "5 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "30 جنيه", servings: "2 فرد", calories: "280 سعرة",
+                description: "توست أفوكادو بالبيضة. فطار سريع وصحي!",
+                ingredients: [
+                    { qty: "2 شريحة", name: "خبز ساور دو" },
+                    { qty: "1", name: "أفوكادو ناضج" },
+                    { qty: "2", name: "بيضة" },
+                    { qty: "1", name: "طماطم كرزية" },
+                    { qty: "رشة", name: "شطة flakes" },
+                    { qty: "ليمون + ملح", name: "حسب الرغبة" },
+                    { qty: "سمسم", name: "للتزيين" }
+                ],
+                steps: [
+                    { title: "التوست", details: "حمص الخبز في التوست أو طاسة." },
+                    { title: "الأفوكادو", details: "اهرس الأفوكادو مع الليمون والملح." },
+                    { title: "البيض", details: "اعمل البيض مقلي أو مسلوق." },
+                    { title: "التجميع", details: "ادهن التوست بالأفوكادو. حط البيض فوقه." },
+                    { title: "التزيين", details: "ضف الطماطم + شطة + سمسم." }
+                ],
+                tips: ["الأفوكادو لازم يكون ناضج", "البيضة السائلة أحسن", "صور من فوق (flat lay)"],
+                hashtags: ["#avocado_toast", "#فطار_صحي", "#breakfast", "#quick_recipe", "#5_minutes"]
+            },
+            {
+                id: 26, emoji: "🧪", title: "سبيسفكيشن الفواكه", year: 2027, type: "ai",
+                time: "60 دقيقة", timeCategory: "long", level: "hard", levelText: "صعب",
+                cost: "100 جنيه", servings: "20 كرة", calories: "50 سعرة",
+                description: "Spherification - كرات عصير فواكه بتفرقع في البق! طبخ علمي!",
+                ingredients: [
+                    { qty: "2 كوب", name: "عصير فاكهة (مانجو أو فراولة)" },
+                    { qty: "2 جم", name: "صوديوم ألجينات" },
+                    { qty: "5 جم", name: "كالسيوم لاكتات" },
+                    { qty: "4 كوب", name: "مياه معدنية" },
+                    { qty: "حقنة أو معلقة", name: "للتشكيل" }
+                ],
+                steps: [
+                    { title: "محلول الكالسيوم", details: "ذب كالسيوم لاكتات في 2 كوب مياه. سيبه يرتاح ساعة." },
+                    { title: "محلول العصير", details: "اخلط العصير مع صوديوم ألجينات بالخلاط. سيبه يرتاح ساعة (تطلع الفقاعات)." },
+                    { title: "التشكيل", details: "بالحقنة، حط قطرات العصير في محلول الكالسيوم." },
+                    { title: "الانتظار", details: "سيبها 30 ثانية." },
+                    { title: "الغسل", details: "طلع الكرات بملعقة مثقوبة. اغسلها في مياه نظيفة." },
+                    { title: "التقديم", details: "قدمها فوراً في كاسات صغيرة." }
+                ],
+                tips: ["الدقة في المقادير مهمة جداً", "استخدم مقياس رقمي", "الفيديو ده هيفجع الناس!"],
+                hashtags: ["#molecular_cooking", "#spherification", "#food_science", "#طبخ_علمي", "#2027"]
+            },
+            {
+                id: 27, emoji: "🌮", title: "تاكو سمك مكسيكي", year: 2027, type: "world",
+                time: "25 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "70 جنيه", servings: "4 أفراد", calories: "380 سعرة",
+                description: "Fish Taco مكسيكي أصيل بالسمك المقرمش. وصفة عالمية!",
+                ingredients: [
+                    { qty: "500 جم", name: "سمك أبيض (كود)" },
+                    { qty: "1 كوب", name: "دقيق" },
+                    { qty: "1/2 كوب", name: "بيرة" },
+                    { qty: "8 قطع", name: "تورتيلا" },
+                    { qty: "2 كوب", name: "كرنب مقطع شرائح" },
+                    { qty: "1/2 كوب", name: "مايونيز" },
+                    { qty: "1", name: "ليمون + كزبرة" },
+                    { qty: "1 م ص", name: "كمون + بابريكا" }
+                ],
+                steps: [
+                    { title: "التتبيلة", details: "قطع السمك شرائح. تبل بكمون + بابريكا + ملح." },
+                    { title: "الخليط", details: "اخلط الدقيق + البيرة + ملح لحد ما يبقى زي الفطير." },
+                    { title: "القلي", details: "غمس السمك في الخليط واقليه في زيت غزير 3-4 دقايق." },
+                    { title: "الصوص", details: "اخلط المايونيز + ليمون + شطة." },
+                    { title: "التقديم", details: "في التورتيلا: كرنب + سمك + صوص + كزبرة + ليمون." }
+                ],
+                tips: ["البيرة بتخلي القشرة خفيفة", "الكرنب لازم يكون طازج", "الليمون الطازج مهم"],
+                hashtags: ["#fish_taco", "#تاكو_سمك", "#mexican", "#seafood", "#2027"]
+            },
+            {
+                id: 28, emoji: "🍣", title: "سوشي رول في البيت", year: 2027, type: "world",
+                time: "45 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "90 جنيه", servings: "4 أفراد", calories: "320 سعرة",
+                description: "سوشي رول بيتي بالسلامون والأفوكادو. ياباني أصيل!",
+                ingredients: [
+                    { qty: "2 كوب", name: "أرز سوشي" },
+                    { qty: "1/4 كوب", name: "خل أرز" },
+                    { qty: "2 م ك", name: "سكر" },
+                    { qty: "200 جم", name: "سلامون سوشي جريد" },
+                    { qty: "1", name: "أفوكادو" },
+                    { qty: "1", name: "خيارة" },
+                    { qty: "أعشاب بحرية", name: "نوري" },
+                    { qty: "صوص صويا + واسابي", name: "للتقديم" }
+                ],
+                steps: [
+                    { title: "الأرز", details: "اطبخ الأرز. ضف خل الأرز + السكر + الملح. سيبه يبرد." },
+                    { title: "التقطيع", details: "قطع السلامون والأفوكادو والخيار شرائح طويلة." },
+                    { title: "اللف", details: "على حصيرة السوشي، حط النوري + الأرز (سيب 2 سم فاضي). رتب الحشوة." },
+                    { title: "التغليف", details: "لف الرول محكم باستخدام الحصيرة." },
+                    { title: "التقطيع", details: "بساطور مبلول، قطع الرول 8 قطع." },
+                    { title: "التقديم", details: "قدمه مع صوص الصويا + الواسابي + الزنجبيل." }
+                ],
+                tips: ["السكين لازم يكون مبلول", "الأرز لازم يكون دافي", "متحطش حشوة زيادة"],
+                hashtags: ["#سوشي", "#sushi", "#japanese", "#homemade_sushi", "#2027"]
+            },
+            {
+                id: 29, emoji: "🥘", title: "كاري تايلاندي أخضر", year: 2027, type: "world",
+                time: "35 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "80 جنيه", servings: "4 أفراد", calories: "420 سعرة",
+                description: "كاري تايلاندي أخضر بالدجاج. حار وعطري!",
+                ingredients: [
+                    { qty: "500 جم", name: "صدور دجاج" },
+                    { qty: "3 م ك", name: "معجون كاري أخضر" },
+                    { qty: "400 مل", name: "حليب جوز هند" },
+                    { qty: "1", name: "باذنجان تايلاندي" },
+                    { qty: "1", name: "فلفل أخضر" },
+                    { qty: "1 كوب", name: "بازلاء" },
+                    { qty: "أوراق ريحان تايلاندي", name: "" },
+                    { qty: "2 م ك", name: "صوص سمك" },
+                    { qty: "1 م ك", name: "سكر نخيل" }
+                ],
+                steps: [
+                    { title: "التحمير", details: "في طاسة، حط جزء من حليب جوز هند. سيبه يغلي لحد ما ينزل الزيت." },
+                    { title: "المعجون", details: "ضف معجون الكاري. شوحه 2 دقيقة لحد ما تفوح ريحته." },
+                    { title: "الدجاج", details: "ضف الدجاج مقطع وقلب 5 دقايق." },
+                    { title: "الحليب", details: "ضف باقي حليب جوز هند + صوص السمك + السكر." },
+                    { title: "الخضار", details: "ضف الباذنجان والفلفل والبازلاء. سيبه 10 دقايق." },
+                    { title: "التقديم", details: "اطفي النار. ضف الريحان. قدمه مع أرز ياسمين." }
+                ],
+                tips: ["معجون الكاري الجيد مهم", "حليب جوز هند كامل الدسم", "الريحان يتحط في آخر لحظة"],
+                hashtags: ["#كاري", "#تايلاندي", "#thai_curry", "#asian_food", "#2027"]
+            },
+            {
+                id: 30, emoji: "🍝", title: "ريزوتو بالفطر", year: 2027, type: "world",
+                time: "40 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "75 جنيه", servings: "4 أفراد", calories: "480 سعرة",
+                description: "ريزوتو إيطالي كريمي بالفطر. طبق راقي!",
+                ingredients: [
+                    { qty: "1 1/2 كوب", name: "أرز أربوريو" },
+                    { qty: "400 جم", name: "فطر مشكل" },
+                    { qty: "1", name: "بصلة مفرومة" },
+                    { qty: "2 فص", name: "ثوم" },
+                    { qty: "1/2 كوب", name: "نبيذ أبيض (اختياري)" },
+                    { qty: "5 كوب", name: "مرقة دجاج ساخنة" },
+                    { qty: "1/2 كوب", name: "بارميزان" },
+                    { qty: "3 م ك", name: "زبدة" },
+                    { qty: "بقدونس", name: "للتزيين" }
+                ],
+                steps: [
+                    { title: "الفطر", details: "في طاسة، شوح الفطر في زبدة لحد ما يتحمر. ارفعه." },
+                    { title: "البصل", details: "في نفس الطاسة، شوح البصل والثوم." },
+                    { title: "الأرز", details: "ضف الأرز وقلبه 2 دقيقة لحد ما يبقى شفاف." },
+                    { title: "النبيذ", details: "ضف النبيذ وسيبه يتبخر." },
+                    { title: "المرقة", details: "ضف المرقة مغرفة مغرفة مع التقليب المستمر. كل مغرفة تتبخر قبل التانية. 18-20 دقيقة." },
+                    { title: "اللمسة الأخيرة", details: "اطفي النار. ضف الفطر + الزبدة + البارميزان. قلب كويس." }
+                ],
+                tips: ["التقليب المستمر هو السر", "المرقة لازم تكون سخنة", "الأرز لازم يفضل al dente"],
+                hashtags: ["#ريزوتو", "#risotto", "#italian", "#mushroom", "#2027"]
+            },
+            // ============ وصفات 2028 ============
+            {
+                id: 31, emoji: "🥬", title: "Zero Waste - شوربة بقايا الخضار", year: 2028, type: "healthy",
+                time: "45 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "10 جنيه", servings: "6 أفراد", calories: "150 سعرة",
+                description: "شوربة من بقايا الخضار اللي كانت هترمي! Zero Waste تريند 2028!",
+                ingredients: [
+                    { qty: "بقايا", name: "خضار (جزر، كرفس، بصل، كوسة...)" },
+                    { qty: "قشور", name: "بطاطس، بصل، ثوم" },
+                    { qty: "أعشاب ذابلة", name: "بقدونس، كزبرة" },
+                    { qty: "6 كوب", name: "مياه" },
+                    { qty: "2 م ك", name: "زيت زيتون" },
+                    { qty: "2 ورق", name: "لورا" },
+                    { qty: "ملح + فلفل + كمون", name: "حسب الرغبة" }
+                ],
+                steps: [
+                    { title: "التجميع", details: "اجمع كل بقايا الخضار من الثلاجة. اغسلها كويس." },
+                    { title: "التحمير", details: "في طاسة كبيرة، شوح البصل والثوم في زيت." },
+                    { title: "الطهي", details: "ضف كل الخضار + المياه + التوابب. سيبها تغلي." },
+                    { title: "التسبيك", details: "اخفض النار وسيبها 30 دقيقة." },
+                    { title: "الهرس", details: "اهرس الشوربة أو سيبيها زي ما هي." },
+                    { title: "التقديم", details: "قدمها مع خبز محمص." }
+                ],
+                tips: ["مت رميش أي خضارة - كلها ممكن تتستخدم", "قشور البصل بتدي لون ذهبي", "ممكن تجمد البقايا وتستخدمها بعدين"],
+                hashtags: ["#zero_waste", "#بدون_هدر", "#sustainable", "#eco_cooking", "#2028"]
+            },
+            {
+                id: 32, emoji: "💸", title: "وجبة 5 جنيه - عدس بالارز", year: 2028, type: "budget",
+                time: "30 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "5 جنيه", servings: "2 فرد", calories: "420 سعرة",
+                description: "عدس بالأرز بميزانية 5 جنيه بس! وجبة كاملة ومغذية.",
+                ingredients: [
+                    { qty: "1 كوب", name: "عدس" },
+                    { qty: "1 كوب", name: "أرز" },
+                    { qty: "1", name: "بصلة" },
+                    { qty: "2 فص", name: "ثوم" },
+                    { qty: "1 م ك", name: "كمون" },
+                    { qty: "2 م ك", name: "زيت" },
+                    { qty: "ملح وفلفل", name: "حسب الرغبة" }
+                ],
+                steps: [
+                    { title: "العدس", details: "اغسل العدس واسلقه لحد ما يستوي." },
+                    { title: "التقلية", details: "في طاسة، حمر البصل والثوم في الزيت. ضف الكمون." },
+                    { title: "الخلط", details: "ضف العدس + الأرز + المياه + الملح." },
+                    { title: "الطهي", details: "سيبه يستوي على نار هادية 20 دقيقة." },
+                    { title: "التقديم", details: "قدمه مع ليمون وسلطة." }
+                ],
+                tips: ["العدس بروتين رخيص", "الكمون المحمص أحسن", "وجبة كاملة غذائياً"],
+                hashtags: ["#طبخ_اقتصادي", "#ميزانية", "#budget_meals", "#cheap_eats", "#2028"]
+            },
+            {
+                id: 33, emoji: "🎨", title: "طعام بألوان قوس قزح", year: 2028, type: "asmr",
+                time: "60 دقيقة", timeCategory: "long", level: "hard", levelText: "صعب",
+                cost: "80 جنيه", servings: "4 أفراد", calories: "320 سعرة",
+                description: "سلطة بألوان قوس قزح الطبيعية! فن الطعام تريند 2028!",
+                ingredients: [
+                    { qty: "1/2 كوب", name: "شمندر مبشور (أحمر)" },
+                    { qty: "1", name: "جزر برتقالي" },
+                    { qty: "1/2 كوب", name: "ذرة صفراء" },
+                    { qty: "1", name: "فلفل أخضر" },
+                    { qty: "1/2 كوب", name: "توت أزرق" },
+                    { qty: "1/2 كوب", name: "كرنب بنفسجي" },
+                    { qty: "أفوكادو", name: "أخضر" },
+                    { qty: "صوص ليمون + زيت", name: "" }
+                ],
+                steps: [
+                    { title: "التحضير", details: "جهز كل الخضار بألوانها المختلفة." },
+                    { title: "الترتيب", details: "رتبها في طبق بشكل قوس قزح." },
+                    { title: "الصوص", details: "اخلط زيت + ليمون + عسل." },
+                    { title: "التقديم", details: "صُب الصوص وقدمها." }
+                ],
+                tips: ["الألوان الطبيعية من الخضار", "الترتيب مهم جداً للتصوير", "صور من فوق"],
+                hashtags: ["#rainbow_food", "#أكل_ملون", "#food_art", "#aesthetic", "#2028"]
+            },
+            {
+                id: 34, emoji: "🏋️", title: "وجبة بروتين عالية للرياضيين", year: 2028, type: "healthy",
+                time: "20 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "60 جنيه", servings: "1 فرد", calories: "650 سعرة",
+                description: "وجبة 50g بروتين للرياضيين. وجبة ما بعد التمرين!",
+                ingredients: [
+                    { qty: "200 جم", name: "صدور دجاج" },
+                    { qty: "1 كوب", name: "كينوا" },
+                    { qty: "1/2", name: "أفوكادو" },
+                    { qty: "1/4 كوب", name: "حمص" },
+                    { qty: "1", name: "بيضة مسلوقة" },
+                    { qty: "خضار مشكلة", name: "" },
+                    { qty: "زيت زيتون + ليمون", name: "" }
+                ],
+                steps: [
+                    { title: "الدجاج", details: "اشوي الدجاج المتبل 8 دقايق لكل ناحية." },
+                    { title: "الكينوا", details: "اطبخ الكينوا حسب التعليمات." },
+                    { title: "التجميع", details: "رتب الدجاج + الكينوا + الأفوكادو + الحمص + البيض." },
+                    { title: "التقديم", details: "صُب الزيت والليمون." }
+                ],
+                tips: ["50g بروتين في الوجبة", "الكينوا بروتين نباتي كامل", "وجبة مثالية بعد التمرين"],
+                hashtags: ["#high_protein", "#بروتين", "#fitness_food", "#gym_food", "#2028"]
+            },
+            {
+                id: 35, emoji: "🌮", title: "كشري مكسيكي - Fusion", year: 2028, type: "world",
+                time: "45 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "50 جنيه", servings: "4 أفراد", calories: "480 سعرة",
+                description: "دمج كشري مكسيكي! Fusion Food تريند 2028!",
+                ingredients: [
+                    { qty: "1 كوب", name: "أرز" },
+                    { qty: "1 كوب", name: "عدس" },
+                    { qty: "1 كوب", name: "فول أسود" },
+                    { qty: "1", name: "بصل محمر" },
+                    { qty: "صلصة طماطم حارة", name: "" },
+                    { qty: "أفوكادو", name: "" },
+                    { qty: "كزبرة + ليمون", name: "" },
+                    { qty: "توابل مكسيكية", name: "كمون + بابريكا + شطة" }
+                ],
+                steps: [
+                    { title: "الأساس", details: "اطبخ الأرز + العدس + الفول الأسود." },
+                    { title: "الصلصة", details: "اعمل صلصة طماطم بالتوابل المكسيكية." },
+                    { title: "التجميع", details: "في طبق: الأرز + العدس + الفول + الصلصة." },
+                    { title: "التزيين", details: "زين بالأفوكادو + البصل المحمر + الكزبرة." }
+                ],
+                tips: ["الدمج بين المطبخين هو السر", "التوابل المكسيكية مهمة", "الأفوكادو بيزود الكريمية"],
+                hashtags: ["#fusion_food", "#كشري_مكسيكي", "#mexican_egyptian", "#2028"]
+            },
+            {
+                id: 36, emoji: "👨‍👧", title: "بيتزا مع الأطفال", year: 2028, type: "viral",
+                time: "60 دقيقة", timeCategory: "long", level: "easy", levelText: "سهل",
+                cost: "50 جنيه", servings: "4 أفراد", calories: "550 سعرة",
+                description: "اعمل بيتزا مع أطفالك! نشاط عائلي ممتع تريند 2028!",
+                ingredients: [
+                    { qty: "3 كوب", name: "دقيق" },
+                    { qty: "1 م ك", name: "خميرة" },
+                    { qty: "1 كوب", name: "مياه دافية" },
+                    { qty: "صلصة طماطم", name: "" },
+                    { qty: "موزاريلا", name: "" },
+                    { qty: "إضافات", name: "خضار، لحوم، أي حاجة" }
+                ],
+                steps: [
+                    { title: "العجين", details: "اعمل العجين مع الأطفال - خلط وفرد." },
+                    { title: "الراحة", details: "سيب العجين يرتاح ساعة." },
+                    { title: "التزيين", details: "خلي الأطفال يختاروا الإضافات ويزينوا." },
+                    { title: "الخبز", details: "خبز في فرن 220 درجة 15 دقيقة." },
+                    { title: "الاستمتاع", details: "كلوا مع بعض!" }
+                ],
+                tips: ["خلي الأطفال يشاركوا في كل خطوة", "صور اللحظات الممتعة", "المحتوى العائلي بيكسر"],
+                hashtags: ["#kids_cooking", "#طبخ_أطفال", "#family_cooking", "#2028"]
+            },
+            {
+                id: 37, emoji: "🔬", title: "ليه الخبز بيرتفع؟", year: 2028, type: "ai",
+                time: "30 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "20 جنيه", servings: "فيديو تعليمي", calories: "N/A",
+                description: "شرح علمي ليه الخبز بيرتفع! Food Science تريند 2028!",
+                ingredients: [
+                    { qty: "3 تجارب", name: "عجين بخميرة، بيكنج باودر، بدون" },
+                    { qty: "دقيق + مياه", name: "" },
+                    { qty: "كاميرا", name: "للتصوير" }
+                ],
+                steps: [
+                    { title: "التجربة 1", details: "عجين بخميرة - اعجنه وسيبه يرتاح. صور التغير." },
+                    { title: "التجربة 2", details: "عجين ببيكنج باودر - اخبزه فوراً." },
+                    { title: "التجربة 3", details: "عجين بدون أي حاجة - اخبزه." },
+                    { title: "المقارنة", details: "قارن النتائج وشرح العلم." },
+                    { title: "الشرح", details: "اشرح دور الخميرة وCO2." }
+                ],
+                tips: ["الشرح المبسط أفضل", "النتائج البصرية مهمة", "المحتوى التعليمي بيبني سلطة"],
+                hashtags: ["#food_science", "#علوم_الطعام", "#why_food", "#2028"]
+            },
+            {
+                id: 38, emoji: "🥙", title: "شاورما نباتية بالمشروم", year: 2028, type: "healthy",
+                time: "25 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "40 جنيه", servings: "4 أفراد", calories: "280 سعرة",
+                description: "شاورما نباتية بالمشروم. بديل صحي ولذيذ!",
+                ingredients: [
+                    { qty: "500 جم", name: "مشروم بورتوبيلو" },
+                    { qty: "1/4 كوب", name: "صوص صويا" },
+                    { qty: "2 م ك", name: "خل" },
+                    { qty: "2 م ك", name: "زيت" },
+                    { qty: "بهارات شاورما", name: "" },
+                    { qty: "خبز + طحينة", name: "للتقديم" }
+                ],
+                steps: [
+                    { title: "التتبيل", details: "قطع المشروم شرائح. تبل بكل المكونات." },
+                    { title: "الطهي", details: "اشوي المشروم في طاسة حامية." },
+                    { title: "التقديم", details: "لف في خبز مع طحينة وخضار." }
+                ],
+                tips: ["المشروم بيبقى له قوام زي اللحم", "التتبيلة مهمة جداً", "ممكن تستخدم التوفو"],
+                hashtags: ["#vegan_shawarma", "#شاورما_نباتي", "#plant_based", "#2028"]
+            },
+            // ============ وصفات 2029 ============
+            {
+                id: 39, emoji: "🤖", title: "AI vs Human Chef Battle", year: 2029, type: "ai",
+                time: "60 دقيقة", timeCategory: "long", level: "hard", levelText: "صعب",
+                cost: "150 جنيه", servings: "4 أفراد", calories: "500 سعرة",
+                description: "تحدي: أنت vs ChatGPT - مين هيطلع أكلة أحلى؟ تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات عشوائية", name: "يختارها AI" },
+                    { qty: "مكوناتك", name: "إنت تختار" }
+                ],
+                steps: [
+                    { title: "التحدي", details: "اطلب من ChatGPT يطلعلك وصفة بمكونات محددة." },
+                    { title: "التنفيذ", details: "اعمل الوصفة إنت وكمان الوصفة التانية." },
+                    { title: "التذوق", details: "ذوق الاتنين مع متابعين في Live." },
+                    { title: "التصويت", details: "خلي المتابعين يصوتوا." }
+                ],
+                tips: ["التحدي هو اللي بيكسر", "صور كل خطوة", "التفاعل مع المتابعين مهم"],
+                hashtags: ["#AI_vs_Human", "#شيف_ضد_AI", "#AI_Chef", "#2029_trend"]
+            },
+            {
+                id: 40, emoji: "🌿", title: "لحوم مزروعة معملياً", year: 2029, type: "ai",
+                time: "30 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "200 جنيه", servings: "2 فرد", calories: "400 سعرة",
+                description: "جرب تطبخ اللحوم المزروعة معملياً! طعام المستقبل في 2029!",
+                ingredients: [
+                    { qty: "200 جم", name: "لحوم مزروعة معملياً" },
+                    { qty: "توابل", name: "حسب الرغبة" },
+                    { qty: "خضار جانبية", name: "" }
+                ],
+                steps: [
+                    { title: "التجهيز", details: "اقرأ تعليمات الطبخ على العبوة." },
+                    { title: "الطهي", details: "اطبخ زي اللحم العادي." },
+                    { title: "المقارنة", details: "قارن الطعم والقوام مع اللحم العادي." },
+                    { title: "الرأي", details: "شارك رأيك بصراحة." }
+                ],
+                tips: ["كن صريح في رأيك", "المحتوى ده جديد ومختلف", "اسأل المتابعين عن رأيهم"],
+                hashtags: ["#lab_grown", "#لحوم_معملية", "#future_food", "#2029"]
+            },
+            {
+                id: 41, emoji: "🧬", title: "أكل حسب DNA", year: 2029, type: "healthy",
+                time: "30 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "70 جنيه", servings: "1 فرد", calories: "450 سعرة",
+                description: "وصفة مخصصة حسب نوع جسمك! Personalized Nutrition تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات", name: "حسب تحليل DNA" },
+                    { qty: "بروتين", name: "حسب احتياجك" },
+                    { qty: "خضار", name: "متنوعة" }
+                ],
+                steps: [
+                    { title: "التحليل", details: "اعمل تحليل DNA أو استخدم apps متخصصة." },
+                    { title: "التخطيط", details: "خطط الوجبة حسب نتائج التحليل." },
+                    { title: "الطهي", details: "اطبخ الوصفة المخصصة." },
+                    { title: "الشرح", details: "اشرح للناس ليه المكونات دي مناسبة." }
+                ],
+                tips: ["المحتوى الشخصي بيكسر", "اشرح العلم ببساطة", "استخدم apps متخصصة"],
+                hashtags: ["#personalized_nutrition", "#DNA_diet", "#صحة_شخصية", "#2029"]
+            },
+            {
+                id: 42, emoji: "🎧", title: "ASMR 3D Audio Cooking", year: 2029, type: "asmr",
+                time: "45 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "50 جنيه", servings: "فيديو", calories: "N/A",
+                description: "ASMR بتقنية الصوت ثلاثي الأبعاد! ASMR 2.0 تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات", name: "فيها أصوات حلوة (تقطيع، قلى، غليان)" },
+                    { qty: "ميكروفون 3D", name: "binaural mic" }
+                ],
+                steps: [
+                    { title: "التجهيز", details: "جهز الميكروفون 3D." },
+                    { title: "التصوير", details: "صوّر الطبخ بدون كلام - بس أصوات." },
+                    { title: "المونتاج", details: "استخدم spatial audio في المونتاج." },
+                    { title: "النشر", details: "انشر بـ #ASMR3D." }
+                ],
+                tips: ["السماعات مهمة للمشاهد", "الصوت أهم من الصورة", "استخدم هاشتاجات إنجليزي"],
+                hashtags: ["#ASMR_3D", "#spatial_audio", "#asmr_2029", "#3D_audio"]
+            },
+            {
+                id: 43, emoji: "🌎", title: "أكلة صديقة للمناخ", year: 2029, type: "healthy",
+                time: "30 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "40 جنيه", servings: "4 أفراد", calories: "320 سعرة",
+                description: "وصفة بتقلل البصمة الكربونية! Climate-Friendly تريند 2029!",
+                ingredients: [
+                    { qty: "خضار موسمية", name: "محلية" },
+                    { qty: "بقوليات", name: "عدس، حمص" },
+                    { qty: "حبوب كاملة", name: "كينوا، برغل" }
+                ],
+                steps: [
+                    { title: "الاختيار", details: "اختار مكونات محلية وموسمية." },
+                    { title: "الطهي", details: "اطبخ بطريقة موفرة للطاقة." },
+                    { title: "التقديم", details: "قدم في أطباق قابلة لإعادة الاستخدام." }
+                ],
+                tips: ["المكونات المحلية أفضل للبيئة", "النباتي بصمة كربونية أقل", "اشرح الفوائد البيئية"],
+                hashtags: ["#climate_friendly", "#صديق_المناخ", "#eco_chef", "#2029"]
+            },
+            {
+                id: 44, emoji: "🎮", title: "وصفة من Zelda", year: 2029, type: "challenge",
+                time: "45 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "60 جنيه", servings: "2 فرد", calories: "450 سعرة",
+                description: "اعمل أكلة من لعبة Zelda! Gaming + Cooking تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات", name: "حسب الوصفة في اللعبة" },
+                    { qty: "طعام ريفي", name: "خبز، خضار، لحم" }
+                ],
+                steps: [
+                    { title: "البحث", details: "دور على الوصفة في اللعبة." },
+                    { title: "التنفيذ", details: "حاول تعملها زي ما في اللعبة." },
+                    { title: "المقارنة", details: "قارن بين اللعبة والواقع." }
+                ],
+                tips: ["الـ gaming community ضخمة", "استخدم موسيقى اللعبة", "صور بشكل إبداعي"],
+                hashtags: ["#gamer_food", "#zelda_recipe", "#gaming_chef", "#2029"]
+            },
+            {
+                id: 45, emoji: "🧬", title: "وصفات الأجداد المنسية", year: 2029, type: "world",
+                time: "120 دقيقة", timeCategory: "long", level: "hard", levelText: "صعب",
+                cost: "70 جنيه", servings: "6 أفراد", calories: "520 سعرة",
+                description: "وصفات مصرية قديمة منسية! Ancestral Diet تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات تراثية", name: "حسب الوصفة القديمة" },
+                    { qty: "توابل قديمة", name: "مكونات منسية" }
+                ],
+                steps: [
+                    { title: "البحث", details: "دور على وصفات قديمة في كتب أو من كبار السن." },
+                    { title: "التنفيذ", details: "اعمل الوصفة بالطريقة الأصلية." },
+                    { title: "القصة", details: "احكي تاريخ الوصفة." }
+                ],
+                tips: ["القصص التاريخية بتجذب", "استخدم أدوات تقليدية", "المحتوى التراثي بيكسر"],
+                hashtags: ["#ancestral_diet", "#أكل_الأجداد", "#تراث_مصري", "#2029"]
+            },
+            {
+                id: 46, emoji: "💫", title: "طبخ بفلاتر AR", year: 2029, type: "ai",
+                time: "30 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "50 جنيه", servings: "2 فرد", calories: "400 سعرة",
+                description: "اطبخ مع فلاتر الواقع المعزز! AR Cooking تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات عادية", name: "" },
+                    { qty: "فلاتر AR", name: "من TikTok" }
+                ],
+                steps: [
+                    { title: "اختيار الفلتر", details: "اختار فلتر AR مناسب للطبخ." },
+                    { title: "التصوير", details: "صوّر وأنت بتطبخ مع الفلتر." },
+                    { title: "المونتاج", details: "ضيف تأثيرات AR إضافية." }
+                ],
+                tips: ["الفلاتر بتزود المشاهدات", "كن مبدع في الاستخدام", "التكنولوجيا + الطبخ"],
+                hashtags: ["#AR_cooking", "#واقع_معزز", "#future_kitchen", "#2029"]
+            },
+            {
+                id: 47, emoji: "🎯", title: "وصفة 15 ثانية", year: 2029, type: "viral",
+                time: "15 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "20 جنيه", servings: "2 فرد", calories: "280 سعرة",
+                description: "وصفة في 15 ثانية بس! Micro-Content تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات بسيطة", name: "3 مكونات بس" }
+                ],
+                steps: [
+                    { title: "الخطوة 1", details: "حط المكون الأول (ثانية)." },
+                    { title: "الخطوة 2", details: "حط المكون التاني (ثانية)." },
+                    { title: "الخطوة 3", details: "قلب أو اخلط (ثانية)." },
+                    { title: "النتيجة", details: "وري الأكلة جاهزة (ثانيتين)." }
+                ],
+                tips: ["الخوارزمية بتحب المحتوى القصير", "أول ثانية لازم تخطف", "استخدم صوت ترند"],
+                hashtags: ["#micro_content", "#15_ثانية", "#quick_recipe", "#2029"]
+            },
+            {
+                id: 48, emoji: "🌐", title: "طبخ مع شيف من اليابان", year: 2029, type: "world",
+                time: "45 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "80 جنيه", servings: "4 أفراد", calories: "380 سعرة",
+                description: "Collab مع شيف من بلد تاني عبر الفيديو! Global Collab تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات يابانية", name: "لوصفة يابانية" },
+                    { qty: "كاميرا", name: "للاتصال" }
+                ],
+                steps: [
+                    { title: "التخطيط", details: "تواصل مع شيف من بلد تاني." },
+                    { title: "التصوير", details: "اطبخوا مع بعض عبر الفيديو." },
+                    { title: "النشر", details: "انشر الفيديو على الحسابين." }
+                ],
+                tips: ["التعاون بيوسع الجمهور", "اختار شيف مشهور", "استخدم الترجمة"],
+                hashtags: ["#global_kitchen", "#مطبخ_عالمي", "#world_collab", "#2029"]
+            },
+            {
+                id: 49, emoji: "🏠", title: "Mini Kitchen Challenge", year: 2029, type: "challenge",
+                time: "30 دقيقة", timeCategory: "medium", level: "hard", levelText: "صعب",
+                cost: "30 جنيه", servings: "1 فرد", calories: "200 سعرة",
+                description: "اطبخ في مطبخ صغير جداً! Tiny Kitchen Challenge تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات صغيرة", name: "miniature" },
+                    { qty: "أدوات صغيرة", name: "mini tools" }
+                ],
+                steps: [
+                    { title: "التحدي", details: "جهز مطبخ صغير جداً." },
+                    { title: "الطهي", details: "اطبخ أكلة كاملة في المطبخ الصغير." },
+                    { title: "النتيجة", details: "وري النتيجة النهائية." }
+                ],
+                tips: ["التحدي البصري بيكسر", "استخدم أدوات miniature", "صور بشكل قريب"],
+                hashtags: ["#tiny_kitchen", "#مطبخ_صغير", "#mini_cooking", "#2029"]
+            },
+            {
+                id: 50, emoji: "⏰", title: "أكل الفراعنة", year: 2029, type: "world",
+                time: "90 دقيقة", timeCategory: "long", level: "hard", levelText: "صعب",
+                cost: "80 جنيه", servings: "6 أفراد", calories: "480 سعرة",
+                description: "وصفات من زمان الفراعنة! Time-Travel Recipes تريند 2029!",
+                ingredients: [
+                    { qty: "حبوب", name: "قمح، شعير" },
+                    { qty: "عسل", name: "بدل سكر" },
+                    { qty: "خضار", name: "بصل، ثوم، كراث" },
+                    { qty: "بط", name: "أو حمام" }
+                ],
+                steps: [
+                    { title: "البحث", details: "ادرس الأكل الفرعوني من المصادر." },
+                    { title: "التنفيذ", details: "اعمل الوصفة بأدوات تقليدية." },
+                    { title: "القصة", details: "احكي التاريخ." }
+                ],
+                tips: ["المحتوى التاريخي بيكسر", "استخدم أدوات فخار", "احكي القصص"],
+                hashtags: ["#ancient_egypt", "#أكل_الفراعنة", "#historical_food", "#2029"]
+            },
+            {
+                id: 51, emoji: "🧘", title: "Mindful Cooking - طبخ بوعي", year: 2029, type: "healthy",
+                time: "45 دقيقة", timeCategory: "medium", level: "easy", levelText: "سهل",
+                cost: "50 جنيه", servings: "2 فرد", calories: "320 سعرة",
+                description: "الطبخ كتأمل! Mindful Cooking تريند 2029!",
+                ingredients: [
+                    { qty: "خضار طازجة", name: "ملونة" },
+                    { qty: "حبوب كاملة", name: "" },
+                    { qty: "أعشاب طازجة", name: "" }
+                ],
+                steps: [
+                    { title: "التحضير بوعي", details: "ركز على كل حركة - التقطيع، الغسل." },
+                    { title: "الطهي بوعي", details: "ركز على الأصوات والروائح." },
+                    { title: "التناول بوعي", details: "كل ببطء واستمتع بكل لقمة." }
+                ],
+                tips: ["المحتوى الهادي بيكسر", "استخدم موسيقى هادية", "ركز على الحواس"],
+                hashtags: ["#mindful_cooking", "#طبخ_بوعي", "#meditation", "#2029"]
+            },
+            {
+                id: 52, emoji: "🚀", title: "أكل رواد الفضاء", year: 2029, type: "ai",
+                time: "30 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "70 جنيه", servings: "2 فرد", calories: "400 سعرة",
+                description: "اعمل أكل زي رواد الفضاء! Space Food تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات مجففة", name: "freeze-dried" },
+                    { qty: "أكياس خاصة", name: "للتخزين" }
+                ],
+                steps: [
+                    { title: "التحضير", details: "جهز مكونات مجففة." },
+                    { title: "التغليف", details: "غلفها في أكياس خاصة." },
+                    { title: "التجربة", details: "جرب تأكلها زي رواد الفضاء." }
+                ],
+                tips: ["المحتوى الفضائي بيكسر", "استخدم معلومات حقيقية من NASA", "كن مبدع"],
+                hashtags: ["#space_food", "#أكل_الفضاء", "#astronaut_food", "#2029"]
+            },
+            {
+                id: 53, emoji: "🎪", title: "Street Food من كل بلد", year: 2029, type: "world",
+                time: "30 دقيقة", timeCategory: "medium", level: "medium", levelText: "متوسط",
+                cost: "50 جنيه", servings: "2 فرد", calories: "380 سعرة",
+                description: "اعمل أكل شوارع من بلاد مختلفة! Street Food تريند 2029!",
+                ingredients: [
+                    { qty: "حسب البلد", name: "مكونات أكل الشوارع" }
+                ],
+                steps: [
+                    { title: "اختيار البلد", details: "اختار بلد كل أسبوع." },
+                    { title: "البحث", details: "دور على وصفة أكل شوارع." },
+                    { title: "التنفيذ", details: "اعملها في البيت." }
+                ],
+                tips: ["السلسلة بتكسر", "اطلب من المتابعين يختاروا", "اعرض معلومات عن البلد"],
+                hashtags: ["#street_food", "#أكل_شوارع", "#world_street_food", "#2029"]
+            },
+            {
+                id: 54, emoji: "💪", title: "Meal Prep للأسبوع كامل", year: 2029, type: "healthy",
+                time: "120 دقيقة", timeCategory: "long", level: "medium", levelText: "متوسط",
+                cost: "200 جنيه", servings: "5 أيام", calories: "متنوعة",
+                description: "جهز أكل الأسبوع كامل في يوم! Meal Prep تريند 2029!",
+                ingredients: [
+                    { qty: "بروتينات", name: "دجاج، سمك، لحم" },
+                    { qty: "خضار", name: "متنوعة" },
+                    { qty: "حبوب", name: "أرز، كينوا" },
+                    { qty: "علب حفظ", name: "glass containers" }
+                ],
+                steps: [
+                    { title: "التخطيط", details: "خطط وجبات الأسبوع." },
+                    { title: "التسوق", details: "اعمل قائمة مشتريات." },
+                    { title: "الطهي", details: "اطبخ كل حاجة في يوم." },
+                    { title: "التخزين", details: "وزعها في علب." }
+                ],
+                tips: ["التوفير في الوقت والمجهود", "استخدم علب زجاج", "اكتب التاريخ على كل علبة"],
+                hashtags: ["#meal_prep", "#تجهيز_أسبوعي", "#weekly_prep", "#2029"]
+            },
+            {
+                id: 55, emoji: "🎭", title: "Mystery Box Challenge", year: 2029, type: "challenge",
+                time: "45 دقيقة", timeCategory: "medium", level: "hard", levelText: "صعب",
+                cost: "متغير", servings: "4 أفراد", calories: "متغير",
+                description: "صندوق مفاجآت! المتابعين يختاروا المكونات! تريند 2029!",
+                ingredients: [
+                    { qty: "مكونات مفاجئة", name: "يختارها المتابعين" }
+                ],
+                steps: [
+                    { title: "التحدي", details: "اطلب من المتابعين يختاروا مكونات." },
+                    { title: "المفاجأة", details: "افتح الصندوق قدام الكاميرا." },
+                    { title: "الإبداع", details: "اعمل أكلة من المكونات دي." }
+                ],
+                tips: ["التفاعل عالي جداً", "كن عفوي", "المفاجأة بتجذب"],
+                hashtags: ["#mystery_box", "#صندوق_مفاجآت", "#surprise_cooking", "#2029"]
+            },
+            {
+                id: 56, emoji: "🌈", title: "Rainbow Smoothie Bowl", year: 2029, type: "asmr",
+                time: "15 دقيقة", timeCategory: "quick", level: "easy", levelText: "سهل",
+                cost: "40 جنيه", servings: "1 فرد", calories: "320 سعرة",
+                description: "بولة سموذي بألوان قوس قزح! Rainbow Food تريند 2029!",
+                ingredients: [
+                    { qty: "موز مثلج", name: "للأساس" },
+                    { qty: "توت", name: "أحمر" },
+                    { qty: "مانجو", name: "أصفر" },
+                    { qty: "سبيرولينا", name: "أخضر" },
+                    { qty: "فراولة", name: "وردي" },
+                    { qty: "مكونات للتزيين", name: "جرانولا، جوز هند" }
+                ],
+                steps: [
+                    { title: "الأساس", details: "اخلط الموز المثلج." },
+                    { title: "الألوان", details: "قسمه لـ 5 أجزاء. ضف لون لكل جزء." },
+                    { title: "الترتيب", details: "رتب الألوان في بولة." },
+                    { title: "التزيين", details: "زين بالمكونات." }
+                ],
+                tips: ["الألوان الطبيعية من الفواكه", "الترتيب مهم جداً", "صور من فوق"],
+                hashtags: ["#rainbow_food", "#smoothie_bowl", "#أكل_ملون", "#2029"]
+            }
+        ];
+
+        // ===== STATE =====
+        let filters = { year: 'all', type: 'all', time: 'all', level: 'all' };
+        let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createBgAnimation();
+            renderRecipes();
+            updateStats();
+        });
+
+        function createBgAnimation() {
+            const emojis = ['🍳', '🥘', '🍕', '🍰', '🌶️', '🥗', '🍔', '🧁', '🍜', '🥩', '🍣', '🥐', '🤖', '🌱', '🥬', '🧪', '🌍'];
+            const bg = document.getElementById('bgAnimation');
+            for (let i = 0; i < 15; i++) {
+                const span = document.createElement('span');
+                span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                span.style.left = Math.random() * 100 + '%';
+                span.style.animationDelay = Math.random() * 15 + 's';
+                span.style.animationDuration = (15 + Math.random() * 10) + 's';
+                bg.appendChild(span);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalRecipes').textContent = allRecipes.length;
+            document.getElementById('viralCount').textContent = allRecipes.filter(r => r.type === 'viral').length;
+            document.getElementById('newCount').textContent = allRecipes.filter(r => r.year === 2029).length;
+            document.getElementById('budgetCount').textContent = allRecipes.filter(r => r.type === 'budget').length;
+            document.getElementById('healthyCount').textContent = allRecipes.filter(r => r.type === 'healthy').length;
+        }
+
+        function setFilter(filterType, value, btn) {
+            filters[filterType] = value;
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderRecipes();
+        }
+
+        function renderRecipes() {
+            const grid = document.getElementById('recipeGrid');
+            const counter = document.getElementById('recipeCounter');
+            const search = document.getElementById('searchBox').value.toLowerCase();
+
+            let filtered = allRecipes.filter(r => {
+                if (filters.year !== 'all' && r.year !== filters.year) return false;
+                if (filters.type !== 'all' && r.type !== filters.type) return false;
+                if (filters.time !== 'all' && r.timeCategory !== filters.time) return false;
+                if (filters.level !== 'all' && r.level !== filters.level) return false;
+                if (search) {
+                    const searchStr = (r.title + ' ' + r.description + ' ' + r.ingredients.map(i => i.name).join(' ')).toLowerCase();
+                    if (!searchStr.includes(search)) return false;
+                }
+                return true;
+            });
+
+            counter.textContent = `📊 عرض ${filtered.length} من ${allRecipes.length} وصفة`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">
+                    <div class="empty-icon">🔍</div>
+                    <p>مفيش وصفات في الفلتر ده - جرب فلتر تاني!</p>
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(recipe => {
+                const isFav = favorites.includes(recipe.id);
+                const badgeClass = {
+                    'viral': 'badge-viral', 'trend': 'badge-trend', 'new': 'badge-new',
+                    'healthy': 'badge-healthy', 'budget': 'badge-budget'
+                }[recipe.type] || 'badge-trend';
+                const badgeText = {
+                    'viral': '🔥 فيرال', 'trend': '🚀 تريند', 'new': '✨ جديد',
+                    'healthy': '🥗 صحي', 'budget': '💰 اقتصادي', 'ai': '🤖 AI',
+                    'asmr': '🎧 ASMR', 'world': '🌍 عالمي', 'challenge': '🎮 تحدي',
+                    'dessert': '🍰 حلى', 'breakfast': '🍳 فطار', 'drink': '🥤 مشروب'
+                }[recipe.type] || '📝 وصفة';
+
+                return `
+                <div class="recipe-card">
+                    <span class="year-tag">📅 ${recipe.year}</span>
+                    <div class="card-top">
+                        <span class="card-emoji">${recipe.emoji}</span>
+                        <div class="card-badges">
+                            <span class="card-badge ${badgeClass}">${badgeText}</span>
+                            <button onclick="toggleFavorite(${recipe.id})" style="background:none;border:none;cursor:pointer;font-size:1.3rem;padding:0;">
+                                ${isFav ? '❤️' : '🤍'}
+                            </button>
+                        </div>
+                    </div>
+                    <h3>${recipe.title}</h3>
+                    <p class="recipe-desc">${recipe.description}</p>
+                    <div class="recipe-meta">
+                        <span class="meta-item"><span class="meta-icon">⏱️</span>${recipe.time}</span>
+                        <span class="meta-item"><span class="meta-icon">💪</span>${recipe.levelText}</span>
+                        <span class="meta-item"><span class="meta-icon">💰</span>${recipe.cost}</span>
+                        <span class="meta-item"><span class="meta-icon">👥</span>${recipe.servings}</span>
+                    </div>
+                    <div class="hashtags">
+                        ${recipe.hashtags.slice(0, 4).map(tag => `<span class="hashtag">${tag}</span>`).join('')}
+                        ${recipe.hashtags.length > 4 ? `<span class="hashtag">+${recipe.hashtags.length - 4}</span>` : ''}
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-recipe btn-view" onclick="openRecipe(${recipe.id})">📖 عرض الوصفة</button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function openRecipe(id) {
+            const recipe = allRecipes.find(r => r.id === id);
+            if (!recipe) return;
+
+            document.getElementById('modalTitle').innerHTML = `${recipe.emoji} ${recipe.title}`;
+            document.getElementById('modalBody').innerHTML = `
+                <div class="recipe-hero">
+                    <div class="hero-emoji">${recipe.emoji}</div>
+                    <h3>${recipe.title}</h3>
+                    <p>${recipe.description}</p>
+                </div>
+
+                <div class="recipe-info-grid">
+                    <div class="info-box">
+                        <div class="info-icon">⏱️</div>
+                        <div class="info-value">${recipe.time}</div>
+                        <div class="info-label">الوقت</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-icon">💪</div>
+                        <div class="info-value">${recipe.levelText}</div>
+                        <div class="info-label">الصعوبة</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-icon">💰</div>
+                        <div class="info-value">${recipe.cost}</div>
+                        <div class="info-label">التكلفة</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-icon">👥</div>
+                        <div class="info-value">${recipe.servings}</div>
+                        <div class="info-label">الكمية</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-icon">🔥</div>
+                        <div class="info-value">${recipe.calories}</div>
+                        <div class="info-label">السعرات</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-icon">📅</div>
+                        <div class="info-value">${recipe.year}</div>
+                        <div class="info-label">السنة</div>
+                    </div>
+                </div>
+
+                <div class="section-block">
+                    <h4>🥄 المكونات</h4>
+                    <ul class="ingredients-list">
+                        ${recipe.ingredients.map(ing => `
+                            <li>
+                                <span class="qty">${ing.qty}</span>
+                                <span class="name">${ing.name}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <div class="section-block">
+                    <h4>📝 خطوات التحضير</h4>
+                    <ol class="steps-list">
+                        ${recipe.steps.map((step, i) => `
+                            <li class="step-item">
+                                <div class="step-number">${i + 1}</div>
+                                <div class="step-content">
+                                    <strong>${step.title}</strong>
+                                    <span>${step.details}</span>
+                                </div>
+                            </li>
+                        `).join('')}
+                    </ol>
+                </div>
+
+                ${recipe.tips && recipe.tips.length > 0 ? `
+                <div class="section-block">
+                    <h4>💡 نصائح الشيف</h4>
+                    <ul class="tips-list">
+                        ${recipe.tips.map(tip => `<li>${tip}</li>`).join('')}
+                    </ul>
+                </div>
+                ` : ''}
+
+                <div class="section-block">
+                    <h4>🏷️ الهاشتاجات للفيديو</h4>
+                    <div class="hashtags-modal">
+                        ${recipe.hashtags.map(tag => `<span class="hashtag-modal">${tag}</span>`).join('')}
+                    </div>
+                    <button class="copy-btn" onclick="copyHashtags('${recipe.hashtags.join(' ')}')">📋 نسخ كل الهاشتاجات</button>
+                </div>
+            `;
+
+            document.getElementById('recipeModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('recipeModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('recipeModal').addEventListener('click', (e) => {
+            if (e.target.id === 'recipeModal') closeModal();
+        });
+
+        function toggleFavorite(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(f => f !== id);
+                showNotification('💔 تمت إزالته من المفضلة');
+            } else {
+                favorites.push(id);
+                showNotification('❤️ تمت إضافته للمفضلة');
+            }
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            renderRecipes();
+            renderFavorites();
+        }
+
+        function renderFavorites() {
+            const grid = document.getElementById('favoritesGrid');
+            const empty = document.getElementById('emptyFavorites');
+            const favRecipes = allRecipes.filter(r => favorites.includes(r.id));
+
+            if (favRecipes.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            grid.innerHTML = favRecipes.map(recipe => {
+                const badgeClass = {
+                    'viral': 'badge-viral', 'trend': 'badge-trend', 'new': 'badge-new',
+                    'healthy': 'badge-healthy', 'budget': 'badge-budget'
+                }[recipe.type] || 'badge-trend';
+
+                return `
+                <div class="recipe-card">
+                    <span class="year-tag">📅 ${recipe.year}</span>
+                    <div class="card-top">
+                        <span class="card-emoji">${recipe.emoji}</span>
+                        <div class="card-badges">
+                            <span class="card-badge ${badgeClass}">❤️ مفضلة</span>
+                            <button onclick="toggleFavorite(${recipe.id})" style="background:none;border:none;cursor:pointer;font-size:1.3rem;padding:0;">❤️</button>
+                        </div>
+                    </div>
+                    <h3>${recipe.title}</h3>
+                    <p class="recipe-desc">${recipe.description}</p>
+                    <div class="card-actions">
+                        <button class="btn-recipe btn-view" onclick="openRecipe(${recipe.id})">📖 عرض الوصفة</button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function copyHashtags(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('📋 تم نسخ الهاشتاجات!');
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showNotification('📋 تم نسخ الهاشتاجات!');
+            });
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.schedule-section').forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(tab === 'recipes' ? 'recipesSection' : 'favoritesSection').classList.add('active');
+            if (tab === 'favorites') renderFavorites();
+        }
+
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>
